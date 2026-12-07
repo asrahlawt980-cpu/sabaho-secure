@@ -655,7 +655,7 @@ function ownerStatsMarkup(){
  const pct=x=>x.played?Math.round(x.wins/x.played*100):0;
  const rows=teams.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><bdi><b>'+esc(x.name)+'</b></bdi></td><td>'+x.played+'</td><td>'+x.wins+'</td><td>'+x.losses+'</td><td>'+pct(x)+'%</td></tr>').join('');
  const leaders=teams.filter(x=>x.wins>0).slice(0,5);
- return '<div class="owner-stats-kpis"><div class="owner-stats-kpi"><b>'+playedMatches+'</b><span>مباراة لها نتيجة</span></div><div class="owner-stats-kpi"><b>'+Math.max(0,totalMatches-playedMatches)+'</b><span>مباراة متبقية</span></div><div class="owner-stats-kpi"><b>'+teamStats.size+'</b><span>فريق مسجل</span></div><div class="owner-stats-kpi"><b>'+teams.filter(x=>x.played===0).length+'</b><span>فريق لم يلعب</span></div></div>'+
+ return '<div class="owner-stats-kpis"><div class="owner-stats-kpi"><b>'+playedMatches+'</b><span>مباراة لها نتيجة</span></div><div class="owner-stats-kpi"><b>'+Math.max(0,totalMatches-playedMatches)+'</b><span>مباراة متبقية</span></div><div class="owner-stats-kpi"><b>'+teamStats.size+'</b><span>فريق ظاهر بالاسم</span></div><div class="owner-stats-kpi"><b>'+teams.filter(x=>x.played===0).length+'</b><span>فريق لم يلعب</span></div></div>'+
  '<h3 style="margin:14px 0 8px">🏆 أفضل الفرق حسب عدد مرات الفوز</h3>'+
  (leaders.length?'<div class="chips">'+leaders.map((x,i)=>'<span class="chip">'+(i+1)+'. '+esc(x.name)+' — '+x.wins+' فوز</span>').join('')+'</div>':'<div class="note">لا توجد نتائج مسجلة حتى الآن.</div>')+
  '<h3 style="margin:18px 0 8px">تفاصيل أداء الفرق</h3><div class="owner-stats-table"><table><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>خسر</th><th>نسبة الفوز</th></tr>'+rows+'</table></div>'+
