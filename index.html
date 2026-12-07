@@ -146,6 +146,22 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--logo) 
   button,.btn,.chip,a.mc{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 }
 
+/* تحسينات إضافية للموبايل */
+@media(max-width:650px){
+  nav{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
+  nav a{scroll-snap-align:start}
+  .wrap{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin}
+  .wrap table{width:max-content;min-width:480px}
+  .activity-box,.auth-box,.owner-dashboard{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .activity-shade,.auth-shade,.owner-dashboard-shade{align-items:flex-start;padding-top:max(8px,env(safe-area-inset-top,0px))}
+  button:active,.btn:active,.chip:active{transform:scale(.98)}
+}
+@media(max-width:380px){
+  nav a{padding-inline:10px;font-size:13px}
+  .logo{font-size:16px}
+  #tm{inset-inline-start:8px}
+}
+
 </style>
 </head>
 <body>
