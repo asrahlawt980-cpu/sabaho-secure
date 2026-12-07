@@ -615,16 +615,16 @@ function match(n){
  <div class="chips">${n>1?`<a class="btn" href="#match-${n-1}">← السابق</a>`:''}${n<63?`<a class="btn" href="#match-${+n+1}">التالي →</a>`:''}<button class="btn" data-a="rs" data-v="${n}">تصفير الماتش</button></div>`}
 function standing(){
  const wins=WIN.map(x=>x.n),loses=LOSE.map(x=>x.n);
- Object.keys(S).filter(k=>/^m\\d+$/.test(k)&&S[k]?.result).forEach(k=>{
+ Object.keys(S).filter(k=>/^m\d+$/.test(k)&&S[k]?.result).forEach(k=>{
   const r=S[k].result;[r.w,r.l].filter(Boolean).forEach(name=>{const i=wins.indexOf(name);if(i>=0)wins.splice(i,1);const j=loses.indexOf(name);if(j>=0)loses.splice(j,1)});
   if(r.w&&!wins.includes(r.w))wins.push(r.w);if(r.l&&!loses.includes(r.l))loses.push(r.l);
  });
  const all=new Set([...WIN,...LOSE].map(x=>x.n));
  Object.values(TODAY).forEach(x=>[x.a,x.b].forEach(n=>n&&all.add(n)));
- Object.keys(S).filter(k=>/^m\\d+$/.test(k)).forEach(k=>[S[k]?.a,S[k]?.b].forEach(n=>n&&all.add(n)));
+ Object.keys(S).filter(k=>/^m\d+$/.test(k)).forEach(k=>[S[k]?.a,S[k]?.b].forEach(n=>n&&all.add(n)));
  const played=new Set([...WIN,...LOSE].map(x=>x.n));
  Object.values(RES).forEach(r=>[r.w,r.l].forEach(n=>n&&played.add(n)));
- Object.keys(S).filter(k=>/^m\\d+$/.test(k)&&S[k]?.result).forEach(k=>[S[k].result.w,S[k].result.l].forEach(n=>n&&played.add(n)));
+ Object.keys(S).filter(k=>/^m\d+$/.test(k)&&S[k]?.result).forEach(k=>[S[k].result.w,S[k].result.l].forEach(n=>n&&played.add(n)));
  const unplayed=[...all].filter(n=>!played.has(n)).sort((a,b)=>a.localeCompare(b));
  const tb=(L,c)=>'<div class="wrap t-'+c+'"><table><tr><th>#</th><th>الفريق</th></tr>'+L.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><bdi><b>'+esc(x)+'</b></bdi></td></tr>').join('')+'</table></div>';
  return '<h1>التصنيف</h1><p style="color:var(--mute);margin:0 0 6px">'+wins.length+' فايز · '+loses.length+' خسران · '+unplayed.length+' لم يلعبوا</p>'+
