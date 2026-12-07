@@ -179,7 +179,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--logo) 
  </form>
 </div>
 <div class="activity-shade" id="activityShade" role="dialog" aria-modal="true" aria-labelledby="activityTitle"><section class="activity-box"><div class="activity-head"><h2 id="activityTitle">📋 سجل نشاطات البطولة</h2><div style="display:flex;gap:8px"><button class="auth-secondary" id="activityRefresh" type="button">تحديث</button><button class="activity-close" id="activityClose" type="button">إغلاق ✕</button></div></div><p style="color:var(--mute);font-size:13px;margin:8px 0 14px">آخر التعديلات التي تمت على بيانات البطولة.</p><div id="activityList" style="text-align:right"><p>اضغط تحديث لعرض النشاطات.</p></div></section></div>
-<div class="owner-dashboard-shade" id="ownerDashboardShade" role="dialog" aria-modal="true" aria-labelledby="ownerDashboardTitle"><section class="owner-dashboard"><div class="owner-dashboard-head"><div><h2 id="ownerDashboardTitle">⚙️ لوحة تحكم المالك</h2><p style="margin:4px 0 0;color:var(--mute);font-size:13px">كل أدوات إدارة البطولة في مكان واحد</p></div><button class="owner-dashboard-close" id="ownerDashboardClose" type="button">إغلاق ✕</button></div><div class="owner-dashboard-grid"><article class="owner-tool"><h3>📊 إحصائيات البطولة</h3><p>متابعة المباريات والفرق ونسب الفوز وأفضل الفرق أداءً.</p><button type="button" data-owner-tool="stats">عرض الإحصائيات</button></article><article class="owner-tool"><h3>👥 إدارة الموظفين</h3><p>إضافة موظف، تعديل اسمه وكلمة مروره، وتشغيل أو إيقاف حسابه.</p><button type="button" data-owner-tool="staff">فتح إدارة الموظفين</button></article><article class="owner-tool"><h3>📅 الجداول والأرشيف</h3><p>نشر جدول جديد بدل الحالي، والرجوع لأي جدول قديم محفوظ.</p><button type="button" data-owner-tool="schedule">فتح إدارة الجداول</button></article><article class="owner-tool"><h3>📋 سجل النشاطات</h3><p>متابعة آخر التعديلات التي تمت على بيانات البطولة.</p><button type="button" data-owner-tool="activity">عرض سجل النشاطات</button></article><article class="owner-tool"><h3>🔔 تنبيهات الموظفين <span id="ownerNoticeCount" style="display:none;background:var(--red);color:white;border-radius:999px;padding:1px 8px;font-size:12px">0</span></h3><p>اعرف عدد التعديلات الجديدة التي نفذها الموظفون من آخر مرة فتحت فيها التنبيهات.</p><button type="button" data-owner-tool="notices">عرض التنبيهات الجديدة</button></article><article class="owner-tool"><h3>📚 بنك الأسئلة</h3><p>إدارة ونقل بنك الأسئلة إلى التخزين المحمي.</p><button type="button" data-owner-tool="bank">إعدادات بنك الأسئلة</button></article></div></section></div><div class="activity-shade" id="ownerStatsShade" role="dialog" aria-modal="true" aria-labelledby="ownerStatsTitle"><section class="activity-box"><div class="activity-head"><h2 id="ownerStatsTitle">📊 إحصائيات البطولة</h2><button class="activity-close" id="ownerStatsClose" type="button">إغلاق ✕</button></div><div id="ownerStatsContent"></div></section></div><footer><span class="lg fl"></span>بطولة صباحو كورة الجامعية</footer>
+<div class="owner-dashboard-shade" id="ownerDashboardShade" role="dialog" aria-modal="true" aria-labelledby="ownerDashboardTitle"><section class="owner-dashboard"><div class="owner-dashboard-head"><div><h2 id="ownerDashboardTitle">⚙️ لوحة تحكم المالك</h2><p style="margin:4px 0 0;color:var(--mute);font-size:13px">كل أدوات إدارة البطولة في مكان واحد</p></div><button class="owner-dashboard-close" id="ownerDashboardClose" type="button">إغلاق ✕</button></div><div class="owner-dashboard-grid"><article class="owner-tool"><h3>📊 إحصائيات البطولة</h3><p>متابعة المباريات والفرق ونسب الفوز وأفضل الفرق أداءً.</p><button type="button" data-owner-tool="stats">عرض الإحصائيات</button></article><article class="owner-tool"><h3>👥 إدارة الموظفين</h3><p>إضافة موظف، تعديل اسمه وكلمة مروره، وتشغيل أو إيقاف حسابه.</p><button type="button" data-owner-tool="staff">فتح إدارة الموظفين</button></article><article class="owner-tool"><h3>📅 الجداول والأرشيف</h3><p>نشر جدول جديد بدل الحالي، والرجوع لأي جدول قديم محفوظ.</p><button type="button" data-owner-tool="schedule">فتح إدارة الجداول</button></article><article class="owner-tool"><h3>📋 سجل النشاطات</h3><p>متابعة آخر التعديلات التي تمت على بيانات البطولة.</p><button type="button" data-owner-tool="activity">عرض سجل النشاطات</button></article><article class="owner-tool"><h3>🔔 تنبيهات الموظفين <span id="ownerNoticeCount" style="display:none;background:var(--red);color:white;border-radius:999px;padding:1px 8px;font-size:12px">0</span></h3><p>اعرف عدد التعديلات الجديدة التي نفذها الموظفون من آخر مرة فتحت فيها التنبيهات.</p><button type="button" data-owner-tool="notices">عرض التنبيهات الجديدة</button></article><article class="owner-tool"><h3>📚 بنك الأسئلة</h3><p>إدارة ونقل بنك الأسئلة إلى التخزين المحمي.</p><button type="button" data-owner-tool="bank">إعدادات بنك الأسئلة</button></article><article class="owner-tool"><h3>💾 نسخة احتياطية</h3><p>تنزيل نسخة من بيانات البطولة والنتائج وبنك الأسئلة وأرشيف الجداول.</p><button type="button" data-owner-tool="backup">تنزيل نسخة احتياطية</button></article></div></section></div><div class="activity-shade" id="ownerStatsShade" role="dialog" aria-modal="true" aria-labelledby="ownerStatsTitle"><section class="activity-box"><div class="activity-head"><h2 id="ownerStatsTitle">📊 إحصائيات البطولة</h2><button class="activity-close" id="ownerStatsClose" type="button">إغلاق ✕</button></div><div id="ownerStatsContent"></div></section></div><footer><span class="lg fl"></span>بطولة صباحو كورة الجامعية</footer>
 <script id="mq" type="application/json">{}</script>
 <script id="ap" type="application/json">{}</script>
 <script id="xq" type="application/json">{}</script>
@@ -281,6 +281,40 @@ function markOwnerNoticesSeen(){
  try{localStorage.setItem(ownerNoticeKey,new Date().toISOString())}catch(e){}
  refreshOwnerNoticeCount();
 }
+async function downloadOwnerBackup(){
+ if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('تنزيل النسخة الاحتياطية متاح للمالك فقط.');return}
+ authMessage('جاري تجهيز النسخة الاحتياطية من السحابة…');
+ try{
+  const [{data:rows,error:stateError},{data:bankRow,error:bankError}]=await Promise.all([
+   sb.from('tournament_data').select('data_key,data_value,updated_at').in('data_key',['app_state','schedule_archive']),
+   sb.from('question_bank').select('payload').eq('id','00000000-0000-4000-8000-000000000001').maybeSingle()
+  ]);
+  if(stateError)throw stateError;
+  if(bankError)throw bankError;
+  const byKey=Object.fromEntries((rows||[]).map(x=>[x.data_key,x]));
+  const backup={
+   app:'بطولة صباحو كورة',
+   backup_version:1,
+   exported_at:new Date().toISOString(),
+   data:{
+    tournament_state:byKey.app_state?.data_value||{},
+    schedule_archive:byKey.schedule_archive?.data_value||{items:[],active_id:null},
+    question_bank:bankRow?.payload||null
+   },
+   note:'النسخة تشمل البيانات والنصوص ومسارات صور الجداول، ولا تتضمن ملفات الصور نفسها أو حسابات الموظفين.'
+  };
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+  a.href=url;a.download='sabaho-backup-'+stamp+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  authMessage('تم تجهيز ملف النسخة الاحتياطية وتنزيله. احتفظ به في مكان آمن.');
+ }catch(e){
+  console.error('Owner backup error:',e);
+  authMessage('تعذر إنشاء النسخة الاحتياطية: '+(e.message||'خطأ غير معروف'));
+ }
+}
 const saveLocal=()=>{try{localStorage.setItem('sbh',JSON.stringify(S))}catch(e){}};
 const save=()=>{
  saveLocal();
@@ -353,7 +387,7 @@ document.getElementById('ownerDashboardShade').addEventListener('click',e=>{
   else document.getElementById('bankImport').style.display='inline-block';
   authMessage(tool==='staff'?'إدارة الموظفين — يمكنك الإضافة والتعديل والإيقاف.':'إعدادات بنك الأسئلة.');
  }else if(tool==='schedule'){location.hash='schedule'}
- else if(tool==='activity'){document.getElementById('activityShade').classList.add('open');loadActivityLogs()}
+ else if(tool==='activity'){document.getElementById('activityShade').classList.add('open');loadActivityLogs()}else if(tool==='backup'){downloadOwnerBackup()}
 });
 document.getElementById('authBtn').addEventListener('click',()=>{
  document.getElementById('authShade').classList.add('open');
