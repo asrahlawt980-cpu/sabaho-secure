@@ -280,16 +280,33 @@ async function loadStaffList(){
   if(data?.error)throw new Error(data.error+(data.details?': '+data.details:''));
   const staff=Array.isArray(data?.employees)?data.employees:[];
   if(!staff.length){box.innerHTML='<p>لا يوجد موظفون حتى الآن.</p>';return}
-  box.innerHTML=staff.map(p=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;margin:8px 0;flex-wrap:wrap"><div><b>${esc(p.username)}</b><div style="font-size:13px;color:var(--mute);margin-top:4px">${p.active?'نشط':'موقوف'}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="auth-secondary" type="button" data-staff-rename="${esc(p.user_id)}" data-username="${esc(p.username)}">تعديل الاسم</button><button class="auth-secondary" type="button" data-staff-toggle="${esc(p.user_id)}" data-active="${p.active?'true':'false'}">${p.active?'إيقاف':'تشغيل'}</button></div></div>`).join('');
+  box.innerHTML=staff.map(p=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;margin:8px 0;flex-wrap:wrap"><div><b>${esc(p.username)}</b><div style="font-size:13px;color:var(--mute);margin-top:4px">${p.active?'نشط':'موقوف'}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="auth-secondary" type="button" data-staff-rename="${esc(p.user_id)}" data-username="${esc(p.username)}">تعديل الاسم</button><button class="auth-secondary" type="button" data-staff-password="${esc(p.user_id)}" data-username="${esc(p.username)}">تغيير كلمة السر</button><button class="auth-secondary" type="button" data-staff-toggle="${esc(p.user_id)}" data-active="${p.active?'true':'false'}">${p.active?'إيقاف':'تشغيل'}</button></div></div>`).join('');
  }catch(e){console.error('Load staff list error:',e);box.textContent='تعذر تحميل الموظفين: '+(e.message||'خطأ غير معروف')}
  finally{if(refresh){refresh.disabled=false;refresh.textContent='تحديث القائمة'}}
 }
 document.getElementById('staffRefresh').addEventListener('click',loadStaffList);
 document.getElementById('staffList').addEventListener('click',async(e)=>{
  const renameBtn=e.target.closest('[data-staff-rename]');
+ const passwordBtn=e.target.closest('[data-staff-password]');
  const toggleBtn=e.target.closest('[data-staff-toggle]');
- if(!renameBtn&&!toggleBtn)return;
+ if(!renameBtn&&!passwordBtn&&!toggleBtn)return;
  if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('إدارة الموظفين متاحة للمالك فقط.');return}
+ if(passwordBtn){
+  const user_id=passwordBtn.dataset.staffPassword;
+  const username=passwordBtn.dataset.username||'الموظف';
+  const password=window.prompt('اكتب كلمة المرور الجديدة للموظف '+username+' (8 أحرف على الأقل):');
+  if(password===null)return;
+  if(password.length<8){authMessage('كلمة المرور يجب ألا تقل عن 8 أحرف.');return}
+  passwordBtn.disabled=true;passwordBtn.textContent='جاري التغيير…';
+  try{
+   const {data,error}=await sb.functions.invoke('super-processor',{body:{action:'set_password',user_id,password}});
+   if(error)throw error;
+   if(data?.error)throw new Error(data.error+(data.details?': '+data.details:''));
+   authMessage('تم تغيير كلمة مرور '+username+' بنجاح.');
+   await loadStaffList();
+  }catch(err){console.error('Change staff password error:',err);authMessage('تعذر تغيير كلمة السر: '+(err.message||'خطأ غير معروف'));passwordBtn.disabled=false;passwordBtn.textContent='تغيير كلمة السر'}
+  return;
+ }
  if(renameBtn){
   const user_id=renameBtn.dataset.staffRename;
   const current=renameBtn.dataset.username||'';
