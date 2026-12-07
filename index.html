@@ -101,7 +101,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--logo) 
 .auth-box input{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
 .auth-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.auth-actions button{border:0;border-radius:9px;padding:10px 14px;cursor:pointer;font:inherit}.auth-primary{background:var(--accent,var(--green));color:white}.auth-secondary{background:var(--bg);color:var(--ink)}
 #authMsg{min-height:22px;margin-top:10px;color:var(--mute);font-size:13px}
-@media(max-width:650px){.auth-btn{padding:6px 8px;font-size:11px}}.owner-dashboard-shade{position:fixed;inset:0;background:#0009;z-index:1100;display:none;align-items:center;justify-content:center;padding:16px}.owner-dashboard-shade.open{display:flex}.owner-dashboard{width:min(820px,100%);max-height:88vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005}.owner-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.owner-dashboard-head h2{margin:0}.owner-dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}.owner-tool{border:1px solid var(--line);border-radius:13px;padding:15px;background:var(--bg)}.owner-tool h3{margin:0 0 5px;font-size:17px}.owner-tool p{margin:0 0 12px;color:var(--mute);font-size:13px}.owner-tool button{width:100%;border:0;border-radius:9px;padding:10px 12px;background:var(--green);color:white;font:inherit;font-weight:700;cursor:pointer}.owner-dashboard-close{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:8px 12px;font:inherit;cursor:pointer}
+@media(max-width:650px){.auth-btn{padding:6px 8px;font-size:11px}}.owner-dashboard-shade{position:fixed;inset:0;background:#0009;z-index:1100;display:none;align-items:center;justify-content:center;padding:16px}.owner-dashboard-shade.open{display:flex}.owner-dashboard{width:min(820px,100%);max-height:88vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005}.owner-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.owner-dashboard-head h2{margin:0}.owner-dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}.owner-tool{border:1px solid var(--line);border-radius:13px;padding:15px;background:var(--bg)}.owner-tool h3{margin:0 0 5px;font-size:17px}.owner-tool p{margin:0 0 12px;color:var(--mute);font-size:13px}.owner-tool button{width:100%;border:0;border-radius:9px;padding:10px 12px;background:var(--green);color:white;font:inherit;font-weight:700;cursor:pointer}.owner-dashboard-close{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:8px 12px;font:inherit;cursor:pointer}.owner-stats-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin:16px 0}.owner-stats-kpi{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px;text-align:center}.owner-stats-kpi b{display:block;font-size:25px;color:var(--green)}.owner-stats-kpi span{font-size:12px;color:var(--mute)}.owner-stats-table{max-height:48vh;overflow:auto;border:1px solid var(--line);border-radius:10px}.owner-stats-table table{font-size:13px}.owner-stats-table th{position:sticky;top:0}.owner-stats-table td,.owner-stats-table th{padding:7px 9px}
 </style>
 </head>
 <body>
@@ -119,7 +119,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--logo) 
  </form>
 </div>
 <div class="activity-shade" id="activityShade" role="dialog" aria-modal="true" aria-labelledby="activityTitle"><section class="activity-box"><div class="activity-head"><h2 id="activityTitle">📋 سجل نشاطات البطولة</h2><div style="display:flex;gap:8px"><button class="auth-secondary" id="activityRefresh" type="button">تحديث</button><button class="activity-close" id="activityClose" type="button">إغلاق ✕</button></div></div><p style="color:var(--mute);font-size:13px;margin:8px 0 14px">آخر التعديلات التي تمت على بيانات البطولة.</p><div id="activityList" style="text-align:right"><p>اضغط تحديث لعرض النشاطات.</p></div></section></div>
-<div class="owner-dashboard-shade" id="ownerDashboardShade" role="dialog" aria-modal="true" aria-labelledby="ownerDashboardTitle"><section class="owner-dashboard"><div class="owner-dashboard-head"><div><h2 id="ownerDashboardTitle">⚙️ لوحة تحكم المالك</h2><p style="margin:4px 0 0;color:var(--mute);font-size:13px">كل أدوات إدارة البطولة في مكان واحد</p></div><button class="owner-dashboard-close" id="ownerDashboardClose" type="button">إغلاق ✕</button></div><div class="owner-dashboard-grid"><article class="owner-tool"><h3>👥 إدارة الموظفين</h3><p>إضافة موظف، تعديل اسمه وكلمة مروره، وتشغيل أو إيقاف حسابه.</p><button type="button" data-owner-tool="staff">فتح إدارة الموظفين</button></article><article class="owner-tool"><h3>📅 الجداول والأرشيف</h3><p>نشر جدول جديد بدل الحالي، والرجوع لأي جدول قديم محفوظ.</p><button type="button" data-owner-tool="schedule">فتح إدارة الجداول</button></article><article class="owner-tool"><h3>📋 سجل النشاطات</h3><p>متابعة آخر التعديلات التي تمت على بيانات البطولة.</p><button type="button" data-owner-tool="activity">عرض سجل النشاطات</button></article><article class="owner-tool"><h3>📚 بنك الأسئلة</h3><p>إدارة ونقل بنك الأسئلة إلى التخزين المحمي.</p><button type="button" data-owner-tool="bank">إعدادات بنك الأسئلة</button></article></div></section></div><footer><span class="lg fl"></span>بطولة صباحو كورة الجامعية</footer>
+<div class="owner-dashboard-shade" id="ownerDashboardShade" role="dialog" aria-modal="true" aria-labelledby="ownerDashboardTitle"><section class="owner-dashboard"><div class="owner-dashboard-head"><div><h2 id="ownerDashboardTitle">⚙️ لوحة تحكم المالك</h2><p style="margin:4px 0 0;color:var(--mute);font-size:13px">كل أدوات إدارة البطولة في مكان واحد</p></div><button class="owner-dashboard-close" id="ownerDashboardClose" type="button">إغلاق ✕</button></div><div class="owner-dashboard-grid"><article class="owner-tool"><h3>📊 إحصائيات البطولة</h3><p>متابعة المباريات والفرق ونسب الفوز وأفضل الفرق أداءً.</p><button type="button" data-owner-tool="stats">عرض الإحصائيات</button></article><article class="owner-tool"><h3>👥 إدارة الموظفين</h3><p>إضافة موظف، تعديل اسمه وكلمة مروره، وتشغيل أو إيقاف حسابه.</p><button type="button" data-owner-tool="staff">فتح إدارة الموظفين</button></article><article class="owner-tool"><h3>📅 الجداول والأرشيف</h3><p>نشر جدول جديد بدل الحالي، والرجوع لأي جدول قديم محفوظ.</p><button type="button" data-owner-tool="schedule">فتح إدارة الجداول</button></article><article class="owner-tool"><h3>📋 سجل النشاطات</h3><p>متابعة آخر التعديلات التي تمت على بيانات البطولة.</p><button type="button" data-owner-tool="activity">عرض سجل النشاطات</button></article><article class="owner-tool"><h3>📚 بنك الأسئلة</h3><p>إدارة ونقل بنك الأسئلة إلى التخزين المحمي.</p><button type="button" data-owner-tool="bank">إعدادات بنك الأسئلة</button></article></div></section></div><div class="activity-shade" id="ownerStatsShade" role="dialog" aria-modal="true" aria-labelledby="ownerStatsTitle"><section class="activity-box"><div class="activity-head"><h2 id="ownerStatsTitle">📊 إحصائيات البطولة</h2><button class="activity-close" id="ownerStatsClose" type="button">إغلاق ✕</button></div><div id="ownerStatsContent"></div></section></div><footer><span class="lg fl"></span>بطولة صباحو كورة الجامعية</footer>
 <script id="mq" type="application/json">{}</script>
 <script id="ap" type="application/json">{}</script>
 <script id="xq" type="application/json">{}</script>
@@ -263,12 +263,14 @@ async function handleAuthUser(user){
 document.getElementById('ownerDashboardToggle').addEventListener('click',()=>{if(!authUser||authProfile?.role!=='owner'||!authProfile?.active)return;document.getElementById('ownerDashboardShade').classList.add('open')});
 document.getElementById('ownerDashboardClose').addEventListener('click',()=>document.getElementById('ownerDashboardShade').classList.remove('open'));
 document.getElementById('ownerDashboardShade').addEventListener('click',e=>{if(e.target.id==='ownerDashboardShade')e.currentTarget.classList.remove('open')});
+document.getElementById('ownerStatsClose').addEventListener('click',()=>document.getElementById('ownerStatsShade').classList.remove('open'));
+document.getElementById('ownerStatsShade').addEventListener('click',e=>{if(e.target.id==='ownerStatsShade')e.currentTarget.classList.remove('open')});
 document.getElementById('ownerDashboardShade').addEventListener('click',e=>{
  const b=e.target.closest('[data-owner-tool]');if(!b)return;
  if(!authUser||authProfile?.role!=='owner'||!authProfile?.active)return;
  document.getElementById('ownerDashboardShade').classList.remove('open');
  const tool=b.dataset.ownerTool;
- if(tool==='staff'||tool==='bank'){
+ if(tool==='stats'){openOwnerStats()}else if(tool==='staff'||tool==='bank'){
   document.getElementById('authShade').classList.add('open');
   if(tool==='staff'){const p=document.getElementById('staffPanel');p.style.display='block';loadStaffList()}
   else document.getElementById('bankImport').style.display='inline-block';
@@ -632,6 +634,37 @@ function standing(){
  '<h2>❌ الخاسرين ('+loses.length+')</h2>'+tb(loses,'l')+
  '<h2>⏳ الفرق التي لم تلعب ('+unplayed.length+')</h2>'+(unplayed.length?tb(unplayed,'u'):'<div class="note">كل الفرق المسجلة لعبت بالفعل.</div>')+
  '<div class="note">القائمة دي بتجمع الفرق الموجودة في جدول البطولة أو التصنيف، واللي لسه مفيش لها مباراة معتمدة.</div>';
+}
+function ownerStatsMarkup(){
+ if(!authUser||authProfile?.role!=='owner'||!authProfile?.active)return '<div class="note">الإحصائيات متاحة للمالك فقط.</div>';
+ const teamStats=new Map();
+ const addTeam=name=>{if(name&&!teamStats.has(name))teamStats.set(name,{name,wins:0,losses:0,played:0})};
+ [...WIN,...LOSE].forEach(x=>addTeam(x.n));
+ Object.values(TODAY).forEach(x=>{addTeam(x.a);addTeam(x.b)});
+ Object.keys(S).filter(k=>/^m\d+$/.test(k)).forEach(k=>{addTeam(S[k]?.a);addTeam(S[k]?.b)});
+ const matchNumbers=new Set([...D.sched.map(m=>String(m.n)),...Object.keys(RES),...Object.keys(S).filter(k=>/^m\d+$/.test(k)).map(k=>k.slice(1))]);
+ let playedMatches=0;
+ matchNumbers.forEach(n=>{
+  const r=resultFor(n);if(!r?.w||!r?.l)return;
+  playedMatches++;addTeam(r.w);addTeam(r.l);
+  const w=teamStats.get(r.w),l=teamStats.get(r.l);
+  w.wins++;w.played++;l.losses++;l.played++;
+ });
+ const teams=[...teamStats.values()].sort((a,b)=>b.wins-a.wins||b.played-a.played||a.name.localeCompare(b.name));
+ const totalMatches=D.sched.length;
+ const pct=x=>x.played?Math.round(x.wins/x.played*100):0;
+ const rows=teams.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><bdi><b>'+esc(x.name)+'</b></bdi></td><td>'+x.played+'</td><td>'+x.wins+'</td><td>'+x.losses+'</td><td>'+pct(x)+'%</td></tr>').join('');
+ const leaders=teams.filter(x=>x.wins>0).slice(0,5);
+ return '<div class="owner-stats-kpis"><div class="owner-stats-kpi"><b>'+playedMatches+'</b><span>مباراة لها نتيجة</span></div><div class="owner-stats-kpi"><b>'+Math.max(0,totalMatches-playedMatches)+'</b><span>مباراة متبقية</span></div><div class="owner-stats-kpi"><b>'+teamStats.size+'</b><span>فريق مسجل</span></div><div class="owner-stats-kpi"><b>'+teams.filter(x=>x.played===0).length+'</b><span>فريق لم يلعب</span></div></div>'+
+ '<h3 style="margin:14px 0 8px">🏆 أفضل الفرق حسب عدد مرات الفوز</h3>'+
+ (leaders.length?'<div class="chips">'+leaders.map((x,i)=>'<span class="chip">'+(i+1)+'. '+esc(x.name)+' — '+x.wins+' فوز</span>').join('')+'</div>':'<div class="note">لا توجد نتائج مسجلة حتى الآن.</div>')+
+ '<h3 style="margin:18px 0 8px">تفاصيل أداء الفرق</h3><div class="owner-stats-table"><table><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>خسر</th><th>نسبة الفوز</th></tr>'+rows+'</table></div>'+
+ '<p style="font-size:12px;color:var(--mute);margin:9px 0 0">الإحصائيات بتتحدث من النتائج الموجودة في الموقع، وبتشمل النتائج القديمة والنتائج اللي تم اعتمادها وحفظها.</p>';
+}
+function openOwnerStats(){
+ if(!authUser||authProfile?.role!=='owner'||!authProfile?.active)return;
+ document.getElementById('ownerStatsContent').innerHTML=ownerStatsMarkup();
+ document.getElementById('ownerStatsShade').classList.add('open');
 }
 function bank(){
  if(!canViewQuestionBank()||!questionBankReady)return `<h1>بنك الأسئلة</h1><div class="note">${esc(questionBankError||'بنك الأسئلة خاص بالحسابات المسجّلة والمصرّح لها فقط. سجّل الدخول بحساب لديه صلاحية عرض بنك الأسئلة.')}</div>`;
