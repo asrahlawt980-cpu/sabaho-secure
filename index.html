@@ -95,7 +95,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--logo) 
 .t-w{border:2px solid var(--green)}.t-w th{background:var(--green)}.t-w td{background:var(--gl)}.t-w td b{color:var(--green)}
 .t-l{border:2px solid var(--red)}.t-l th{background:var(--red)}.t-l td{background:color-mix(in srgb,var(--red) 10%,var(--card));color:var(--mute)}
 .auth-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:8px 11px;cursor:pointer;font:inherit;font-size:13px;white-space:nowrap}
-.auth-shade{position:fixed;inset:0;background:#0009;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px}
+.auth-shade,.activity-shade{position:fixed;inset:0;background:#0009;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px}.activity-shade.open{display:flex}.activity-box{width:min(760px,100%);max-height:min(82vh,760px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 20px 70px #0005}.activity-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.activity-head h2{margin:0}.activity-close{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:8px 12px;cursor:pointer;font:inherit}
 .auth-shade.open{display:flex}.auth-box{width:min(420px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 20px 70px #0005}
 .auth-box h2{margin:0 0 8px}.auth-box p{color:var(--mute);font-size:13px}.auth-box label{display:block;margin:12px 0 5px;font-size:13px}
 .auth-box input{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
@@ -105,7 +105,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--logo) 
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="logo" href="#home"><span class="lg"></span>بطولة صباحو كورة</a><nav id="nav"></nav><button id="authBtn" class="auth-btn">دخول الإدارة</button><button id="th" aria-label="تبديل الوضع الليلي والنهاري" title="الوضع الليلي / النهاري">◐</button></div></header>
+<header><div class="bar"><a class="logo" href="#home"><span class="lg"></span>بطولة صباحو كورة</a><nav id="nav"></nav><button id="authBtn" class="auth-btn">دخول الإدارة</button><button id="activityToggle" class="auth-btn" type="button" style="display:none">📋 سجل النشاطات</button><button id="th" aria-label="تبديل الوضع الليلي والنهاري" title="الوضع الليلي / النهاري">◐</button></div></header>
 <main id="app"></main>
 <div class="auth-shade" id="authShade" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <form class="auth-box" id="authForm">
@@ -113,12 +113,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--logo) 
   <p>سجّل الدخول بحساب الإدارة لمزامنة النتائج والتعديلات بين الأجهزة.</p>
   <label for="authEmail">اسم المستخدم أو البريد الإلكتروني</label><input id="authEmail" type="text" autocomplete="username" required>
   <label for="authPass">كلمة المرور</label><input id="authPass" type="password" autocomplete="current-password" required>
-  <div class="auth-actions"><button class="auth-primary" id="authSubmit" type="submit">تسجيل الدخول</button><button class="auth-secondary" id="authForgot" type="button">نسيت كلمة المرور؟</button><button class="auth-secondary" id="authClose" type="button">إغلاق</button><button class="auth-secondary" id="authLogout" type="button" style="display:none">تسجيل الخروج</button><button class="auth-secondary" id="bankImport" type="button" style="display:none">نقل بنك الأسئلة للسحابة</button><button class="auth-secondary" id="staffToggle" type="button" style="display:none">إضافة موظف</button><button class="auth-secondary" id="activityToggle" type="button" style="display:none">سجل النشاطات</button></div>
-  <div id="activityPanel" style="display:none;margin-top:14px;text-align:right"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>آخر التعديلات على البطولة</b><button class="auth-secondary" id="activityRefresh" type="button">تحديث السجل</button></div><div id="activityList" style="margin-top:12px"><p>اضغط تحديث السجل لعرض النشاطات.</p></div></div>
+  <div class="auth-actions"><button class="auth-primary" id="authSubmit" type="submit">تسجيل الدخول</button><button class="auth-secondary" id="authForgot" type="button">نسيت كلمة المرور؟</button><button class="auth-secondary" id="authClose" type="button">إغلاق</button><button class="auth-secondary" id="authLogout" type="button" style="display:none">تسجيل الخروج</button><button class="auth-secondary" id="bankImport" type="button" style="display:none">نقل بنك الأسئلة للسحابة</button><button class="auth-secondary" id="staffToggle" type="button" style="display:none">إضافة موظف</button></div>
   <div id="staffPanel" style="display:none;margin-top:14px;text-align:right"><label for="staffUsername">اسم المستخدم للموظف</label><input id="staffUsername" type="text" autocomplete="off" placeholder="مثال: ahmed_1"><label for="staffPassword">كلمة مرور الموظف</label><input id="staffPassword" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل"><button class="auth-primary" id="staffCreate" type="button" style="margin-top:10px">إنشاء حساب الموظف</button><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>الموظفون المسجلون</b><button class="auth-secondary" id="staffRefresh" type="button">تحديث القائمة</button></div><div id="staffList" style="margin-top:12px"><p>اضغط تحديث القائمة لعرض الموظفين.</p></div></div>
   <div id="authMsg" aria-live="polite"></div>
  </form>
 </div>
+<div class="activity-shade" id="activityShade" role="dialog" aria-modal="true" aria-labelledby="activityTitle"><section class="activity-box"><div class="activity-head"><h2 id="activityTitle">📋 سجل نشاطات البطولة</h2><div style="display:flex;gap:8px"><button class="auth-secondary" id="activityRefresh" type="button">تحديث</button><button class="activity-close" id="activityClose" type="button">إغلاق ✕</button></div></div><p style="color:var(--mute);font-size:13px;margin:8px 0 14px">آخر التعديلات التي تمت على بيانات البطولة.</p><div id="activityList" style="text-align:right"><p>اضغط تحديث لعرض النشاطات.</p></div></section></div>
 <footer><span class="lg fl"></span>بطولة صباحو كورة الجامعية</footer>
 <script id="mq" type="application/json">{}</script>
 <script id="ap" type="application/json">{}</script>
@@ -265,11 +265,12 @@ document.getElementById('authBtn').addEventListener('click',()=>{
 });
 document.getElementById('authClose').addEventListener('click',()=>document.getElementById('authShade').classList.remove('open'));
 document.getElementById('activityToggle').addEventListener('click',()=>{
- if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('سجل النشاطات متاح للمالك فقط.');return}
- const panel=document.getElementById('activityPanel');
- panel.style.display=panel.style.display==='none'?'block':'none';
- if(panel.style.display==='block')loadActivityLogs();
+ if(!authUser||authProfile?.role!=='owner'||!authProfile?.active)return;
+ document.getElementById('activityShade').classList.add('open');
+ loadActivityLogs();
 });
+document.getElementById('activityClose').addEventListener('click',()=>document.getElementById('activityShade').classList.remove('open'));
+document.getElementById('activityShade').addEventListener('click',e=>{if(e.target.id==='activityShade')e.currentTarget.classList.remove('open')});
 document.getElementById('activityRefresh').addEventListener('click',loadActivityLogs);
 async function loadActivityLogs(){
  const box=document.getElementById('activityList'),btn=document.getElementById('activityRefresh');
