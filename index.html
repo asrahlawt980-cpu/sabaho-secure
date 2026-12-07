@@ -114,7 +114,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--logo) 
   <label for="authEmail">اسم المستخدم أو البريد الإلكتروني</label><input id="authEmail" type="text" autocomplete="username" required>
   <label for="authPass">كلمة المرور</label><input id="authPass" type="password" autocomplete="current-password" required>
   <div class="auth-actions"><button class="auth-primary" id="authSubmit" type="submit">تسجيل الدخول</button><button class="auth-secondary" id="authForgot" type="button">نسيت كلمة المرور؟</button><button class="auth-secondary" id="authClose" type="button">إغلاق</button><button class="auth-secondary" id="authLogout" type="button" style="display:none">تسجيل الخروج</button><button class="auth-secondary" id="bankImport" type="button" style="display:none">نقل بنك الأسئلة للسحابة</button><button class="auth-secondary" id="staffToggle" type="button" style="display:none">إضافة موظف</button></div>
-  <div id="staffPanel" style="display:none;margin-top:14px;text-align:right"><label for="staffUsername">اسم المستخدم للموظف</label><input id="staffUsername" type="text" autocomplete="off" placeholder="مثال: ahmed_1"><label for="staffPassword">كلمة مرور الموظف</label><input id="staffPassword" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل"><button class="auth-primary" id="staffCreate" type="button" style="margin-top:10px">إنشاء حساب الموظف</button></div>
+  <div id="staffPanel" style="display:none;margin-top:14px;text-align:right"><label for="staffUsername">اسم المستخدم للموظف</label><input id="staffUsername" type="text" autocomplete="off" placeholder="مثال: ahmed_1"><label for="staffPassword">كلمة مرور الموظف</label><input id="staffPassword" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل"><button class="auth-primary" id="staffCreate" type="button" style="margin-top:10px">إنشاء حساب الموظف</button><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>الموظفون المسجلون</b><button class="auth-secondary" id="staffRefresh" type="button">تحديث القائمة</button></div><div id="staffList" style="margin-top:12px"><p>اضغط تحديث القائمة لعرض الموظفين.</p></div></div>
   <div id="authMsg" aria-live="polite"></div>
  </form>
 </div>
@@ -265,6 +265,40 @@ document.getElementById('staffToggle').addEventListener('click',()=>{
  if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('إدارة الموظفين متاحة للمالك فقط.');return}
  const panel=document.getElementById('staffPanel');
  panel.style.display=panel.style.display==='none'?'block':'none';
+ if(panel.style.display==='block')loadStaffList();
+});
+async function loadStaffList(){
+ const box=document.getElementById('staffList');
+ const refresh=document.getElementById('staffRefresh');
+ if(!box)return;
+ if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){box.textContent='إدارة الموظفين متاحة للمالك فقط.';return}
+ if(refresh){refresh.disabled=true;refresh.textContent='جاري التحميل…'}
+ box.textContent='جاري تحميل الموظفين…';
+ try{
+  const {data,error}=await sb.functions.invoke('super-processor',{body:{action:'list'}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error+(data.details?': '+data.details:''));
+  const staff=Array.isArray(data?.employees)?data.employees:[];
+  if(!staff.length){box.innerHTML='<p>لا يوجد موظفون حتى الآن.</p>';return}
+  box.innerHTML=staff.map(p=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;margin:8px 0;flex-wrap:wrap"><div><b>${esc(p.username)}</b><div style="font-size:13px;color:var(--mute);margin-top:4px">${p.active?'نشط':'موقوف'}</div></div><button class="auth-secondary" type="button" data-staff-toggle="${esc(p.user_id)}" data-active="${p.active?'true':'false'}">${p.active?'إيقاف':'تشغيل'}</button></div>`).join('');
+ }catch(e){console.error('Load staff list error:',e);box.textContent='تعذر تحميل الموظفين: '+(e.message||'خطأ غير معروف')}
+ finally{if(refresh){refresh.disabled=false;refresh.textContent='تحديث القائمة'}}
+}
+document.getElementById('staffRefresh').addEventListener('click',loadStaffList);
+document.getElementById('staffList').addEventListener('click',async(e)=>{
+ const btn=e.target.closest('[data-staff-toggle]');
+ if(!btn)return;
+ if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('إدارة الموظفين متاحة للمالك فقط.');return}
+ const user_id=btn.dataset.staffToggle;
+ const active=btn.dataset.active!=='true';
+ btn.disabled=true;btn.textContent='جاري التحديث…';
+ try{
+  const {data,error}=await sb.functions.invoke('super-processor',{body:{action:'set_active',user_id,active}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error+(data.details?': '+data.details:''));
+  authMessage(active?'تم تشغيل حساب الموظف.':'تم إيقاف حساب الموظف.');
+  await loadStaffList();
+ }catch(e){console.error('Update staff status error:',e);authMessage('تعذر تغيير حالة الموظف: '+(e.message||'خطأ غير معروف'));btn.disabled=false;btn.textContent=active?'تشغيل':'إيقاف'}
 });
 document.getElementById('staffCreate').addEventListener('click',async()=>{
  if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('إدارة الموظفين متاحة للمالك فقط.');return}
