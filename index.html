@@ -111,7 +111,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--logo) 
  <form class="auth-box" id="authForm">
   <h2 id="authTitle">دخول إدارة البطولة</h2>
   <p>سجّل الدخول بحساب الإدارة لمزامنة النتائج والتعديلات بين الأجهزة.</p>
-  <label for="authEmail">البريد الإلكتروني</label><input id="authEmail" type="email" autocomplete="username" required>
+  <label for="authEmail">اسم المستخدم أو البريد الإلكتروني</label><input id="authEmail" type="text" autocomplete="username" required>
   <label for="authPass">كلمة المرور</label><input id="authPass" type="password" autocomplete="current-password" required>
   <div class="auth-actions"><button class="auth-primary" id="authSubmit" type="submit">تسجيل الدخول</button><button class="auth-secondary" id="authForgot" type="button">نسيت كلمة المرور؟</button><button class="auth-secondary" id="authClose" type="button">إغلاق</button><button class="auth-secondary" id="authLogout" type="button" style="display:none">تسجيل الخروج</button><button class="auth-secondary" id="bankImport" type="button" style="display:none">نقل بنك الأسئلة للسحابة</button></div>
   <div id="authMsg" aria-live="polite"></div>
@@ -278,7 +278,9 @@ document.getElementById('authForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const btn=document.getElementById('authSubmit');btn.disabled=true;authMessage('جارٍ تسجيل الدخول…');
  try{
-  const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById('authEmail').value.trim(),password:document.getElementById('authPass').value});
+  const loginName=document.getElementById('authEmail').value.trim();
+  const loginEmail=loginName.includes('@')?loginName:`${loginName.toLowerCase()}@sabaho.local`;
+  const {data,error}=await sb.auth.signInWithPassword({email:loginEmail,password:document.getElementById('authPass').value});
   if(error){
    console.error('Supabase sign-in error:',error);
    const msg=String(error.message||'').toLowerCase();
@@ -297,6 +299,7 @@ document.getElementById('authForm').addEventListener('submit',async e=>{
 });
 document.getElementById('authForgot').addEventListener('click',async()=>{
  const email=document.getElementById('authEmail').value.trim();
+ if(!email.includes('@')){authMessage('استعادة كلمة المرور حاليًا تتم بالبريد الإلكتروني فقط. اطلب من المالك تغيير كلمة مرور حساب الموظف.');return;}
  if(!email){authMessage('اكتب البريد الإلكتروني أولًا.');document.getElementById('authEmail').focus();return;}
  const btn=document.getElementById('authForgot');btn.disabled=true;authMessage('جارٍ إرسال رابط استعادة كلمة المرور…');
  try{
