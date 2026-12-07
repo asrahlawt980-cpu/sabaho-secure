@@ -113,7 +113,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--logo) 
   <p>سجّل الدخول بحساب الإدارة لمزامنة النتائج والتعديلات بين الأجهزة.</p>
   <label for="authEmail">اسم المستخدم أو البريد الإلكتروني</label><input id="authEmail" type="text" autocomplete="username" required>
   <label for="authPass">كلمة المرور</label><input id="authPass" type="password" autocomplete="current-password" required>
-  <div class="auth-actions"><button class="auth-primary" id="authSubmit" type="submit">تسجيل الدخول</button><button class="auth-secondary" id="authForgot" type="button">نسيت كلمة المرور؟</button><button class="auth-secondary" id="authClose" type="button">إغلاق</button><button class="auth-secondary" id="authLogout" type="button" style="display:none">تسجيل الخروج</button><button class="auth-secondary" id="bankImport" type="button" style="display:none">نقل بنك الأسئلة للسحابة</button></div>
+  <div class="auth-actions"><button class="auth-primary" id="authSubmit" type="submit">تسجيل الدخول</button><button class="auth-secondary" id="authForgot" type="button">نسيت كلمة المرور؟</button><button class="auth-secondary" id="authClose" type="button">إغلاق</button><button class="auth-secondary" id="authLogout" type="button" style="display:none">تسجيل الخروج</button><button class="auth-secondary" id="bankImport" type="button" style="display:none">نقل بنك الأسئلة للسحابة</button><button class="auth-secondary" id="staffToggle" type="button" style="display:none">إضافة موظف</button></div>
+  <div id="staffPanel" style="display:none;margin-top:14px;text-align:right"><label for="staffUsername">اسم المستخدم للموظف</label><input id="staffUsername" type="text" autocomplete="off" placeholder="مثال: ahmed_1"><label for="staffPassword">كلمة مرور الموظف</label><input id="staffPassword" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل"><button class="auth-primary" id="staffCreate" type="button" style="margin-top:10px">إنشاء حساب الموظف</button></div>
   <div id="authMsg" aria-live="polite"></div>
  </form>
 </div>
@@ -198,6 +199,7 @@ const updateAuthButton=()=>{
  b.textContent=authUser?(authProfile?.username||'حساب الإدارة'):'دخول الإدارة';
  if(out)out.style.display=authUser?'inline-block':'none';
  const bi=document.getElementById('bankImport');if(bi)bi.style.display=canManageQuestionBank()?'inline-block':'none';
+ const st=document.getElementById('staffToggle');if(st)st.style.display=authUser&&authProfile?.active&&authProfile.role==='owner'?'inline-block':'none';
 };
 const saveLocal=()=>{try{localStorage.setItem('sbh',JSON.stringify(S))}catch(e){}};
 const save=()=>{
@@ -259,6 +261,29 @@ document.getElementById('authBtn').addEventListener('click',()=>{
  authMessage(authUser?'أنت مسجل الدخول بالفعل.':'أدخل بيانات حساب الإدارة.');
 });
 document.getElementById('authClose').addEventListener('click',()=>document.getElementById('authShade').classList.remove('open'));
+document.getElementById('staffToggle').addEventListener('click',()=>{
+ if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('إدارة الموظفين متاحة للمالك فقط.');return}
+ const panel=document.getElementById('staffPanel');
+ panel.style.display=panel.style.display==='none'?'block':'none';
+});
+document.getElementById('staffCreate').addEventListener('click',async()=>{
+ if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('إدارة الموظفين متاحة للمالك فقط.');return}
+ const username=document.getElementById('staffUsername').value.trim().toLowerCase();
+ const password=document.getElementById('staffPassword').value;
+ if(!/^[a-z0-9_]{3,30}$/.test(username)){authMessage('اسم المستخدم: 3 إلى 30 حرفاً إنجليزياً أو رقماً أو _.');return}
+ if(password.length<8){authMessage('كلمة المرور لازم تكون 8 أحرف على الأقل.');return}
+ const btn=document.getElementById('staffCreate');btn.disabled=true;btn.textContent='جاري إنشاء الحساب…';authMessage('جاري إنشاء حساب الموظف…');
+ try{
+  const {data,error}=await sb.functions.invoke('super-processor',{body:{username,password}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  if(!data?.success)throw new Error('لم يتم تأكيد إنشاء الحساب.');
+  authMessage('تم إنشاء حساب الموظف '+username+' بنجاح. يقدر يدخل باسم المستخدم وكلمة المرور.');
+  document.getElementById('staffUsername').value='';
+  document.getElementById('staffPassword').value='';
+ }catch(e){console.error('Create employee error:',e);authMessage('تعذر إنشاء الموظف: '+(e.message||'راجع إعدادات الوظيفة'))}
+ finally{btn.disabled=false;btn.textContent='إنشاء حساب الموظف'}
+});
 document.getElementById('bankImport').addEventListener('click',async()=>{
  if(!canManageQuestionBank()){authMessage('ليس لديك صلاحية نقل بنك الأسئلة.');return}
  const btn=document.getElementById('bankImport');btn.disabled=true;btn.textContent='جاري النقل...';
