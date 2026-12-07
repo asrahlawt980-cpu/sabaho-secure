@@ -280,25 +280,44 @@ async function loadStaffList(){
   if(data?.error)throw new Error(data.error+(data.details?': '+data.details:''));
   const staff=Array.isArray(data?.employees)?data.employees:[];
   if(!staff.length){box.innerHTML='<p>لا يوجد موظفون حتى الآن.</p>';return}
-  box.innerHTML=staff.map(p=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;margin:8px 0;flex-wrap:wrap"><div><b>${esc(p.username)}</b><div style="font-size:13px;color:var(--mute);margin-top:4px">${p.active?'نشط':'موقوف'}</div></div><button class="auth-secondary" type="button" data-staff-toggle="${esc(p.user_id)}" data-active="${p.active?'true':'false'}">${p.active?'إيقاف':'تشغيل'}</button></div>`).join('');
+  box.innerHTML=staff.map(p=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;margin:8px 0;flex-wrap:wrap"><div><b>${esc(p.username)}</b><div style="font-size:13px;color:var(--mute);margin-top:4px">${p.active?'نشط':'موقوف'}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="auth-secondary" type="button" data-staff-rename="${esc(p.user_id)}" data-username="${esc(p.username)}">تعديل الاسم</button><button class="auth-secondary" type="button" data-staff-toggle="${esc(p.user_id)}" data-active="${p.active?'true':'false'}">${p.active?'إيقاف':'تشغيل'}</button></div></div>`).join('');
  }catch(e){console.error('Load staff list error:',e);box.textContent='تعذر تحميل الموظفين: '+(e.message||'خطأ غير معروف')}
  finally{if(refresh){refresh.disabled=false;refresh.textContent='تحديث القائمة'}}
 }
 document.getElementById('staffRefresh').addEventListener('click',loadStaffList);
 document.getElementById('staffList').addEventListener('click',async(e)=>{
- const btn=e.target.closest('[data-staff-toggle]');
- if(!btn)return;
+ const renameBtn=e.target.closest('[data-staff-rename]');
+ const toggleBtn=e.target.closest('[data-staff-toggle]');
+ if(!renameBtn&&!toggleBtn)return;
  if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('إدارة الموظفين متاحة للمالك فقط.');return}
- const user_id=btn.dataset.staffToggle;
- const active=btn.dataset.active!=='true';
- btn.disabled=true;btn.textContent='جاري التحديث…';
+ if(renameBtn){
+  const user_id=renameBtn.dataset.staffRename;
+  const current=renameBtn.dataset.username||'';
+  const username=window.prompt('اكتب اسم المستخدم الجديد:',current);
+  if(username===null)return;
+  const clean=username.trim().toLowerCase();
+  if(!/^[a-z0-9_.-]{3,32}$/.test(clean)){authMessage('اسم المستخدم يجب أن يكون من 3 إلى 32 حرفاً أو رقماً أو _ أو . أو -.');return}
+  if(clean===current)return;
+  renameBtn.disabled=true;renameBtn.textContent='جاري التعديل…';
+  try{
+   const {data,error}=await sb.functions.invoke('super-processor',{body:{action:'rename',user_id,username:clean}});
+   if(error)throw error;
+   if(data?.error)throw new Error(data.error+(data.details?': '+data.details:''));
+   authMessage('تم تعديل اسم المستخدم بنجاح.');
+   await loadStaffList();
+  }catch(err){console.error('Rename staff error:',err);authMessage('تعذر تعديل الاسم: '+(err.message||'خطأ غير معروف'));renameBtn.disabled=false;renameBtn.textContent='تعديل الاسم'}
+  return;
+ }
+ const user_id=toggleBtn.dataset.staffToggle;
+ const active=toggleBtn.dataset.active!=='true';
+ toggleBtn.disabled=true;toggleBtn.textContent='جاري التحديث…';
  try{
   const {data,error}=await sb.functions.invoke('super-processor',{body:{action:'set_active',user_id,active}});
   if(error)throw error;
   if(data?.error)throw new Error(data.error+(data.details?': '+data.details:''));
   authMessage(active?'تم تشغيل حساب الموظف.':'تم إيقاف حساب الموظف.');
   await loadStaffList();
- }catch(e){console.error('Update staff status error:',e);authMessage('تعذر تغيير حالة الموظف: '+(e.message||'خطأ غير معروف'));btn.disabled=false;btn.textContent=active?'تشغيل':'إيقاف'}
+ }catch(err){console.error('Update staff status error:',err);authMessage('تعذر تغيير حالة الموظف: '+(err.message||'خطأ غير معروف'));toggleBtn.disabled=false;toggleBtn.textContent=active?'تشغيل':'إيقاف'}
 });
 document.getElementById('staffCreate').addEventListener('click',async()=>{
  if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('إدارة الموظفين متاحة للمالك فقط.');return}
