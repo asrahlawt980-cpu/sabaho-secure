@@ -768,17 +768,17 @@ function match(n){
  const m=D.sched.find(x=>x.n==n);if(!m)return home();
  const st=S['m'+n]||(S['m'+n]={a:'',b:'',p:m.g.map(()=>[0,0])});
  const T0=TODAY[n];if(T0){if(!st.a)st.a=T0.a;if(!st.b)st.b=T0.b}
- const[a,b]=sc(n);const nm=(x,d)=>esc(x||d);
+ const[a,b]=sc(n);const nm=(x,d)=>esc(x||d);const locked=!!st.result&&st.result.locked!==false;const owner=!!authUser&&authProfile?.role==='owner'&&!!authProfile?.active;
  const rule=g=>(RULES.find(r=>r[0]===g)||[])[1]||'';
  return`<a class="btn" href="#schedule">→ الجدول</a><h1 style="margin-top:12px">ماتش ${n} <small style="font-size:15px;color:var(--mute)">${esc(m.r)}</small></h1>${T0?`<div class="tdy" style="font-size:15px"><span>🏢 مكتب ${T0.o}</span><span>🕑 ${T0.t} م</span></div><div class="late">⏰ الفريق اللي يتأخر أكتر من 5 دقايق عن بداية الماتش يتحسب خاسر.</div>`:''}
- ${resH(n)}<div class="board"><textarea rows="2" dir="auto" data-a="nm" data-t="a" placeholder="الفريق أ">${esc(st.a)}</textarea><div class="big">${a} – ${b}<small>النتيجة</small></div><textarea rows="2" dir="auto" data-a="nm" data-t="b" placeholder="الفريق ب">${esc(st.b)}</textarea></div>
- ${canEditShared()?'<div class="chips"><button class="btn pri" data-a="win" data-v="'+n+'">🏆 '+(st.result?'تحديث واعتماد الفوز':'اعتماد الفوز وحفظ النتيجة')+'</button>'+(st.result?'<button class="btn" data-a="undo" data-v="'+n+'">↩️ إلغاء اعتماد النتيجة</button>':'')+'</div>':''}
+ ${resH(n)}${locked?'<div class="note">🔒 النتيجة دي معتمدة ومقفولة. المالك فقط يقدر يفتحها للتعديل.</div>':''}<div class="board"><textarea rows="2" dir="auto" data-a="nm" data-t="a" placeholder="الفريق أ" ${locked?"readonly":""}>${esc(st.a)}</textarea><div class="big">${a} – ${b}<small>النتيجة</small></div><textarea rows="2" dir="auto" data-a="nm" data-t="b" placeholder="الفريق ب" ${locked?"readonly":""}>${esc(st.b)}</textarea></div>
+ ${canEditShared()?'<div class="chips">'+(locked?(owner?'<button class="btn pri" data-a="unlock" data-v="'+n+'">🔓 فتح النتيجة للتعديل</button>':'<span class="chip">🔒 نتيجة مقفولة</span>'):'<button class="btn pri" data-a="win" data-v="'+n+'">🏆 '+(st.result?'تحديث واعتماد الفوز':'اعتماد الفوز وحفظ النتيجة')+'</button>'+(st.result?'<button class="btn" data-a="undo" data-v="'+n+'">↩️ إلغاء اعتماد النتيجة</button>':''))+'</div>':''}
  ${a===b&&(a+b)>0?'<div class="tie">تعادل بعد الألعاب: العبوا مزاد التعادل</div>':''}
  <h2>الألعاب بالترتيب</h2>${m.g.map((g,i)=>`<div class="gr"><div><b>${i+1}. ${esc(g)}</b>${CATOF[g]?`<a href="#bank" data-a="go" data-v="${CATOF[g]}">افتح الأسئلة</a>`:''}${TIMES[g]?`<button class="btn" style="padding:2px 10px;font-size:13px;margin-inline-start:8px" data-tm="set" data-v="${TIMES[g]}">⏱ ${TIMES[g]} ث</button>`:''}<details><summary>القاعدة</summary>${esc(rule(g))}</details>${qs(n,i)}</div>
- <div class="pt"><button data-a="pt" data-i="${i}" data-t="0" data-d="1">+</button><b>${st.p[i][0]}</b><button data-a="pt" data-i="${i}" data-t="0" data-d="-1">−</button></div>
- <div class="pt"><button data-a="pt" data-i="${i}" data-t="1" data-d="1">+</button><b>${st.p[i][1]}</b><button data-a="pt" data-i="${i}" data-t="1" data-d="-1">−</button></div></div>`).join('')}
+ <div class="pt"><button data-a="pt" data-i="${i}" data-t="0" data-d="1" ${locked?"disabled":""}>+</button><b>${st.p[i][0]}</b><button data-a="pt" data-i="${i}" data-t="0" data-d="-1" ${locked?"disabled":""}>−</button></div>
+ <div class="pt"><button data-a="pt" data-i="${i}" data-t="1" data-d="1" ${locked?"disabled":""}>+</button><b>${st.p[i][1]}</b><button data-a="pt" data-i="${i}" data-t="1" data-d="-1" ${locked?"disabled":""}>−</button></div></div>`).join('')}
  <p style="color:var(--mute);font-size:14px">العمود الأول للفريق أ والتاني للفريق ب. ${canEditShared()?'النتايج بتتحفظ على السحابة وبتظهر على الأجهزة التانية.':'التغييرات على هذا الجهاز فقط؛ سجّل دخول حساب الإدارة للمزامنة.'}</p>
- <div class="chips">${n>1?`<a class="btn" href="#match-${n-1}">← السابق</a>`:''}${n<63?`<a class="btn" href="#match-${+n+1}">التالي →</a>`:''}<button class="btn" data-a="rs" data-v="${n}">تصفير الماتش</button></div>`}
+ <div class="chips">${n>1?`<a class="btn" href="#match-${n-1}">← السابق</a>`:''}${n<63?`<a class="btn" href="#match-${+n+1}">التالي →</a>`:''}${locked?"":'<button class="btn" data-a="rs" data-v="'+n+'">تصفير الماتش</button>'}</div>`}
 function standing(){
  const wins=WIN.map(x=>x.n),loses=LOSE.map(x=>x.n);
  Object.keys(S).filter(k=>/^m\d+$/.test(k)&&S[k]?.result).forEach(k=>{
@@ -861,23 +861,24 @@ document.addEventListener('click',e=>{
  else if(a==='ra'){document.getElementById('ra').style.display='block'}
  else if(a==='win'){
   if(!canEditShared()){authMessage('اعتماد النتيجة متاح للمالك والموظفين المصرح لهم فقط.');return}
-  const n=t.dataset.v,st=S['m'+n],teamA=(st?.a||TODAY[n]?.a||'').trim(),teamB=(st?.b||TODAY[n]?.b||'').trim();
+  const n=t.dataset.v,st=S['m'+n];if(st?.result&&st.result.locked!==false){authMessage('النتيجة مقفولة. المالك لازم يفتحها الأول.');return}const teamA=(st?.a||TODAY[n]?.a||'').trim(),teamB=(st?.b||TODAY[n]?.b||'').trim();
   if(!teamA||!teamB||teamA===teamB){authMessage('اكتب اسم الفريقين بشكل صحيح الأول.');return}
   const [sa,sb]=sc(n)||[0,0];let winner;
   if(sa>sb)winner=teamA;else if(sb>sa)winner=teamB;
   else{const choice=prompt('النتيجة متعادلة. مين كسب بعد مزاد التعادل أو الحسم؟\\nاكتب 1 للفريق الأول: '+teamA+'\\nأو 2 للفريق الثاني: '+teamB);if(choice==='1')winner=teamA;else if(choice==='2')winner=teamB;else return}
   if(st.result&&!confirm('فيه نتيجة معتمدة بالفعل. تحب تستبدلها بالنتيجة الجديدة؟'))return;
-  st.result={w:winner,l:winner===teamA?teamB:teamA,score:[sa,sb],approved_at:new Date().toISOString()};
-  save();render();authMessage('تم اعتماد الفوز وحفظ النتيجة ومزامنتها.');
+  st.result={w:winner,l:winner===teamA?teamB:teamA,score:[sa,sb],approved_at:new Date().toISOString(),locked:true};
+  save();render();authMessage('تم اعتماد الفوز وحفظ النتيجة وقفلها للحماية.');
  }
- else if(a==='undo'){if(!canEditShared()){authMessage('إلغاء اعتماد النتيجة متاح للمالك والموظفين المصرح لهم فقط.');return}const n=t.dataset.v,st=S['m'+n];if(!st?.result)return;if(!confirm('متأكد إنك عايز تلغي اعتماد نتيجة الماتش '+n+'؟ هتختفي النتيجة وعلامة الكأس من الموقع.'))return;st.result=null;save();render();authMessage('تم إلغاء اعتماد النتيجة.');}
- else if(a==='pt'){const n=h.split('-')[1],p=S['m'+n].p[+t.dataset.i];const k=+t.dataset.t;p[k]=Math.max(0,p[k]+(+t.dataset.d));save();render()}
- else if(a==='rs'){if(S['m'+t.dataset.v]){if(S['m'+t.dataset.v].result&&!confirm('تصفير الماتش هيلغي النتيجة المعتمدة كمان. متأكد؟'))return;S['m'+t.dataset.v].p=S['m'+t.dataset.v].p.map(()=>[0,0]);S['m'+t.dataset.v].result=null;save();render()}}
+ else if(a==='unlock'){if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('فتح النتيجة للتعديل متاح للمالك فقط.');return}const n=t.dataset.v,st=S['m'+n];if(!st?.result)return;if(!confirm('فتح نتيجة الماتش '+n+' للتعديل؟'))return;st.result.locked=false;st.result.unlocked_at=new Date().toISOString();save();render();authMessage('تم فتح النتيجة للتعديل. بعد اعتمادها مرة تانية هتتقفل تلقائيًا.');}
+ else if(a==='undo'){if(!canEditShared()){authMessage('إلغاء اعتماد النتيجة متاح للمالك والموظفين المصرح لهم فقط.');return}const n=t.dataset.v,st=S['m'+n];if(!st?.result)return;if(st.result.locked!==false){authMessage('النتيجة مقفولة. المالك لازم يفتحها الأول.');return}if(!confirm('متأكد إنك عايز تلغي اعتماد نتيجة الماتش '+n+'؟ هتختفي النتيجة وعلامة الكأس من الموقع.'))return;st.result=null;save();render();authMessage('تم إلغاء اعتماد النتيجة.');}
+ else if(a==='pt'){const n=h.split('-')[1],st=S['m'+n];if(st?.result&&st.result.locked!==false){authMessage('النتيجة مقفولة. المالك لازم يفتحها الأول.');return}const p=st.p[+t.dataset.i];const k=+t.dataset.t;p[k]=Math.max(0,p[k]+(+t.dataset.d));save();render()}
+ else if(a==='rs'){if(S['m'+t.dataset.v]){if(S['m'+t.dataset.v].result&&S['m'+t.dataset.v].result.locked!==false){authMessage('النتيجة مقفولة. المالك لازم يفتحها الأول.');return}if(S['m'+t.dataset.v].result&&!confirm('تصفير الماتش هيلغي النتيجة المعتمدة كمان. متأكد؟'))return;S['m'+t.dataset.v].p=S['m'+t.dataset.v].p.map(()=>[0,0]);S['m'+t.dataset.v].result=null;save();render()}}
 });
 document.addEventListener('input',e=>{
  const t=e.target;
  if(t.id==='sr'){term=t.value.trim();const pos=t.selectionStart;render();const i=$('#sr');i.focus();i.setSelectionRange(pos,pos)}
- else if(t.dataset.a==='nm'){const n=location.hash.slice(1).split('-')[1];S['m'+n][t.dataset.t]=t.value;save()}
+ else if(t.dataset.a==='nm'){const n=location.hash.slice(1).split('-')[1],st=S['m'+n];if(st?.result&&st.result.locked!==false){authMessage('النتيجة مقفولة. المالك لازم يفتحها الأول.');render();return}st[t.dataset.t]=t.value;save()}
 });
 $('#th').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'};
 addEventListener('hashchange',render);render();
