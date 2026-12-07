@@ -281,7 +281,7 @@ document.getElementById('staffCreate').addEventListener('click',async()=>{
   authMessage('تم إنشاء حساب الموظف '+username+' بنجاح. يقدر يدخل باسم المستخدم وكلمة المرور.');
   document.getElementById('staffUsername').value='';
   document.getElementById('staffPassword').value='';
- }catch(e){console.error('Create employee error:',e);authMessage('تعذر إنشاء الموظف: '+(e.message||'راجع إعدادات الوظيفة'))}
+ }catch(e){console.error('Create employee error:',e);let detail=e.message||'راجع إعدادات الوظيفة';try{if(e.context){const response=e.context.clone?e.context.clone():e.context;const body=await response.json();detail=body.error||body.message||detail}}catch(_e){}authMessage('تعذر إنشاء الموظف: '+detail)}
  finally{btn.disabled=false;btn.textContent='إنشاء حساب الموظف'}
 });
 document.getElementById('bankImport').addEventListener('click',async()=>{
