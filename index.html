@@ -179,7 +179,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--logo) 
  </form>
 </div>
 <div class="activity-shade" id="activityShade" role="dialog" aria-modal="true" aria-labelledby="activityTitle"><section class="activity-box"><div class="activity-head"><h2 id="activityTitle">📋 سجل نشاطات البطولة</h2><div style="display:flex;gap:8px"><button class="auth-secondary" id="activityRefresh" type="button">تحديث</button><button class="activity-close" id="activityClose" type="button">إغلاق ✕</button></div></div><p style="color:var(--mute);font-size:13px;margin:8px 0 14px">آخر التعديلات التي تمت على بيانات البطولة.</p><div id="activityList" style="text-align:right"><p>اضغط تحديث لعرض النشاطات.</p></div></section></div>
-<div class="owner-dashboard-shade" id="ownerDashboardShade" role="dialog" aria-modal="true" aria-labelledby="ownerDashboardTitle"><section class="owner-dashboard"><div class="owner-dashboard-head"><div><h2 id="ownerDashboardTitle">⚙️ لوحة تحكم المالك</h2><p style="margin:4px 0 0;color:var(--mute);font-size:13px">كل أدوات إدارة البطولة في مكان واحد</p></div><button class="owner-dashboard-close" id="ownerDashboardClose" type="button">إغلاق ✕</button></div><div class="owner-dashboard-grid"><article class="owner-tool"><h3>📊 إحصائيات البطولة</h3><p>متابعة المباريات والفرق ونسب الفوز وأفضل الفرق أداءً.</p><button type="button" data-owner-tool="stats">عرض الإحصائيات</button></article><article class="owner-tool"><h3>👥 إدارة الموظفين</h3><p>إضافة موظف، تعديل اسمه وكلمة مروره، وتشغيل أو إيقاف حسابه.</p><button type="button" data-owner-tool="staff">فتح إدارة الموظفين</button></article><article class="owner-tool"><h3>📅 الجداول والأرشيف</h3><p>نشر جدول جديد بدل الحالي، والرجوع لأي جدول قديم محفوظ.</p><button type="button" data-owner-tool="schedule">فتح إدارة الجداول</button></article><article class="owner-tool"><h3>📋 سجل النشاطات</h3><p>متابعة آخر التعديلات التي تمت على بيانات البطولة.</p><button type="button" data-owner-tool="activity">عرض سجل النشاطات</button></article><article class="owner-tool"><h3>📚 بنك الأسئلة</h3><p>إدارة ونقل بنك الأسئلة إلى التخزين المحمي.</p><button type="button" data-owner-tool="bank">إعدادات بنك الأسئلة</button></article></div></section></div><div class="activity-shade" id="ownerStatsShade" role="dialog" aria-modal="true" aria-labelledby="ownerStatsTitle"><section class="activity-box"><div class="activity-head"><h2 id="ownerStatsTitle">📊 إحصائيات البطولة</h2><button class="activity-close" id="ownerStatsClose" type="button">إغلاق ✕</button></div><div id="ownerStatsContent"></div></section></div><footer><span class="lg fl"></span>بطولة صباحو كورة الجامعية</footer>
+<div class="owner-dashboard-shade" id="ownerDashboardShade" role="dialog" aria-modal="true" aria-labelledby="ownerDashboardTitle"><section class="owner-dashboard"><div class="owner-dashboard-head"><div><h2 id="ownerDashboardTitle">⚙️ لوحة تحكم المالك</h2><p style="margin:4px 0 0;color:var(--mute);font-size:13px">كل أدوات إدارة البطولة في مكان واحد</p></div><button class="owner-dashboard-close" id="ownerDashboardClose" type="button">إغلاق ✕</button></div><div class="owner-dashboard-grid"><article class="owner-tool"><h3>📊 إحصائيات البطولة</h3><p>متابعة المباريات والفرق ونسب الفوز وأفضل الفرق أداءً.</p><button type="button" data-owner-tool="stats">عرض الإحصائيات</button></article><article class="owner-tool"><h3>👥 إدارة الموظفين</h3><p>إضافة موظف، تعديل اسمه وكلمة مروره، وتشغيل أو إيقاف حسابه.</p><button type="button" data-owner-tool="staff">فتح إدارة الموظفين</button></article><article class="owner-tool"><h3>📅 الجداول والأرشيف</h3><p>نشر جدول جديد بدل الحالي، والرجوع لأي جدول قديم محفوظ.</p><button type="button" data-owner-tool="schedule">فتح إدارة الجداول</button></article><article class="owner-tool"><h3>📋 سجل النشاطات</h3><p>متابعة آخر التعديلات التي تمت على بيانات البطولة.</p><button type="button" data-owner-tool="activity">عرض سجل النشاطات</button></article><article class="owner-tool"><h3>🔔 تنبيهات الموظفين <span id="ownerNoticeCount" style="display:none;background:var(--red);color:white;border-radius:999px;padding:1px 8px;font-size:12px">0</span></h3><p>اعرف عدد التعديلات الجديدة التي نفذها الموظفون من آخر مرة فتحت فيها التنبيهات.</p><button type="button" data-owner-tool="notices">عرض التنبيهات الجديدة</button></article><article class="owner-tool"><h3>📚 بنك الأسئلة</h3><p>إدارة ونقل بنك الأسئلة إلى التخزين المحمي.</p><button type="button" data-owner-tool="bank">إعدادات بنك الأسئلة</button></article></div></section></div><div class="activity-shade" id="ownerStatsShade" role="dialog" aria-modal="true" aria-labelledby="ownerStatsTitle"><section class="activity-box"><div class="activity-head"><h2 id="ownerStatsTitle">📊 إحصائيات البطولة</h2><button class="activity-close" id="ownerStatsClose" type="button">إغلاق ✕</button></div><div id="ownerStatsContent"></div></section></div><footer><span class="lg fl"></span>بطولة صباحو كورة الجامعية</footer>
 <script id="mq" type="application/json">{}</script>
 <script id="ap" type="application/json">{}</script>
 <script id="xq" type="application/json">{}</script>
@@ -265,6 +265,22 @@ const updateAuthButton=()=>{
  const st=document.getElementById('staffToggle');if(st)st.style.display=owner?'inline-block':'none';
  const dash=document.getElementById('ownerDashboardToggle');if(dash)dash.style.display=owner?'inline-block':'none';
 };
+const ownerNoticeKey='sbh_owner_notices_seen';
+async function refreshOwnerNoticeCount(){
+ const badge=document.getElementById('ownerNoticeCount');
+ if(!badge||!authUser||authProfile?.role!=='owner'||!authProfile?.active){if(badge)badge.style.display='none';return}
+ try{
+  const {data,error}=await sb.from('activity_logs').select('actor_username,created_at').order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  const seen=localStorage.getItem(ownerNoticeKey)||'1970-01-01T00:00:00.000Z';
+  const count=(data||[]).filter(x=>x.actor_username&&x.actor_username!==authProfile.username&&new Date(x.created_at)>new Date(seen)).length;
+  badge.textContent=count>99?'99+':String(count);badge.style.display=count?'inline-block':'none';
+ }catch(e){console.warn('Owner notifications unavailable:',e)}
+}
+function markOwnerNoticesSeen(){
+ try{localStorage.setItem(ownerNoticeKey,new Date().toISOString())}catch(e){}
+ refreshOwnerNoticeCount();
+}
 const saveLocal=()=>{try{localStorage.setItem('sbh',JSON.stringify(S))}catch(e){}};
 const save=()=>{
  saveLocal();
@@ -319,8 +335,9 @@ async function handleAuthUser(user){
   await loadSharedState();
  }
  updateAuthButton();render();
+ if(authUser&&authProfile?.role==='owner'&&authProfile?.active)refreshOwnerNoticeCount();
 }
-document.getElementById('ownerDashboardToggle').addEventListener('click',()=>{if(!authUser||authProfile?.role!=='owner'||!authProfile?.active)return;document.getElementById('ownerDashboardShade').classList.add('open')});
+document.getElementById('ownerDashboardToggle').addEventListener('click',()=>{if(!authUser||authProfile?.role!=='owner'||!authProfile?.active)return;document.getElementById('ownerDashboardShade').classList.add('open');refreshOwnerNoticeCount()});
 document.getElementById('ownerDashboardClose').addEventListener('click',()=>document.getElementById('ownerDashboardShade').classList.remove('open'));
 document.getElementById('ownerDashboardShade').addEventListener('click',e=>{if(e.target.id==='ownerDashboardShade')e.currentTarget.classList.remove('open')});
 document.getElementById('ownerStatsClose').addEventListener('click',()=>document.getElementById('ownerStatsShade').classList.remove('open'));
@@ -330,7 +347,7 @@ document.getElementById('ownerDashboardShade').addEventListener('click',e=>{
  if(!authUser||authProfile?.role!=='owner'||!authProfile?.active)return;
  document.getElementById('ownerDashboardShade').classList.remove('open');
  const tool=b.dataset.ownerTool;
- if(tool==='stats'){openOwnerStats()}else if(tool==='staff'||tool==='bank'){
+ if(tool==='notices'){markOwnerNoticesSeen();document.getElementById('activityShade').classList.add('open');loadActivityLogs()}else if(tool==='stats'){openOwnerStats()}else if(tool==='staff'||tool==='bank'){
   document.getElementById('authShade').classList.add('open');
   if(tool==='staff'){const p=document.getElementById('staffPanel');p.style.display='block';loadStaffList()}
   else document.getElementById('bankImport').style.display='inline-block';
@@ -345,7 +362,7 @@ document.getElementById('authBtn').addEventListener('click',()=>{
 document.getElementById('authClose').addEventListener('click',()=>document.getElementById('authShade').classList.remove('open'));
 document.getElementById('activityToggle').addEventListener('click',()=>{
  if(!authUser||authProfile?.role!=='owner'||!authProfile?.active)return;
- document.getElementById('activityShade').classList.add('open');
+ markOwnerNoticesSeen();document.getElementById('activityShade').classList.add('open');
  loadActivityLogs();
 });
 document.getElementById('activityClose').addEventListener('click',()=>document.getElementById('activityShade').classList.remove('open'));
@@ -535,6 +552,7 @@ document.getElementById('authLogout').addEventListener('click',async()=>{
 });
 sb.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>handleAuthUser(session?.user||null),0)});
 sb.auth.getSession().then(({data})=>handleAuthUser(data.session?.user||null));
+setInterval(()=>{if(authUser&&authProfile?.role==='owner'&&authProfile?.active)refreshOwnerNoticeCount()},60000);
 const RULES=[
 ['مزاد برو ماكس','كل فريق ميزانيته 200 مليون. الحكم معاه تشكيلتين (11 لاعب لكل واحدة) ويعلن المزاد على لاعب. اللي يكسب ياخد اللاعب وتتخصم منه الفلوس، واللي يخسر ياخد اللاعب الموازي في التشكيلة التانية ببلاش. بعد اكتمال التشكيلتين تتوقع نتيجة ماتش بينهم بالـ AI.'],
 ['اهبد صح','أسئلة رقمية مثل: كام هدف سجل رونالدو؟ الأربع لاعبين بيكتبوا رقم تخمين، والأقرب للرقم الحقيقي ياخد النقطة. الجيم فيه 5 أسئلة.'],
