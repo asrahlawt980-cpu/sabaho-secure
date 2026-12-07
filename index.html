@@ -481,10 +481,69 @@ function rules(){
  <h2>قواعد البطولة والماتشات</h2><div class="grid">${TR.map((r,i)=>`<div class="card"><h3><span class="num">${i+1}</span>${esc(r[0])}</h3><p>${esc(r[1])}</p></div>`).join('')}</div>
   <h2>الكروت</h2><p style="color:var(--mute)">موجودة في كل ماتش، والفريق يختار يسحب كارت عشوائي ولا لأ.</p><div class="chips">${CARDS.map(c=>`<span class="chip">${esc(c[0])} ${esc(c[1])}</span>`).join('')}</div>
  <div class="note">ترتيب الألعاب جوه الماتش من الأخف للأثقل، وآخر لعبة هي الأكبر. لو فيه تعادل بعد الألعاب الخمسة: مزاد التعادل.</div>`}
+let scheduleArchive={items:[],active_id:null};
+let scheduleArchiveLoaded=false;
+const SCHEDULE_BUCKET='schedule-archive';
+async function loadScheduleArchive(){
+ try{
+  const {data,error}=await sb.from('tournament_data').select('data_value').eq('data_key','schedule_archive').maybeSingle();
+  if(error)throw error;
+  const v=data&&data.data_value;
+  scheduleArchive=v&&Array.isArray(v.items)?v:{items:[],active_id:null};
+ }catch(e){console.error('Schedule archive load error:',e);scheduleArchive={items:[],active_id:null}}
+ scheduleArchiveLoaded=true;
+ if(location.hash==='#schedule')render();
+}
+function activeSchedule(){return scheduleArchive.items.find(x=>x.id===scheduleArchive.active_id)||null}
+function scheduleManager(){
+ if(!authUser||authProfile?.role!=='owner'||!authProfile?.active)return '';
+ const old=scheduleArchive.items.filter(x=>x.id!==scheduleArchive.active_id).slice().reverse();
+ return '<section class="card" style="margin:16px 0"><h2>إدارة الجدول (للمالك فقط)</h2>'+
+ '<label style="display:block;margin:10px 0 5px">عنوان الجدول</label><input id="scheduleTitle" type="text" placeholder="مثال: جدول دور الـ32" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit">'+
+ '<label style="display:block;margin:10px 0 5px">صورة الجدول (اختياري)</label><input id="scheduleImage" type="file" accept="image/*" style="max-width:100%">'+
+ '<label style="display:block;margin:10px 0 5px">أو تفاصيل الجدول كتابةً (اختياري)</label><textarea id="scheduleText" rows="4" placeholder="اكتب تفاصيل الجدول هنا..." style="width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit"></textarea>'+
+ '<button class="auth-primary" id="schedulePublish" type="button" style="margin-top:12px">نشر الجدول الجديد واستبدال الحالي</button><div id="scheduleAdminMsg" style="margin-top:8px;color:var(--mute);font-size:13px"></div>'+
+ '<h3 style="margin-top:18px">أرشيف الجداول السابقة</h3><div id="scheduleArchiveList">'+(old.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:9px;margin:7px 0;flex-wrap:wrap"><span>'+esc(x.title||'جدول بدون عنوان')+' — '+new Date(x.created_at).toLocaleDateString('ar-EG')+'</span><button class="auth-secondary" type="button" data-schedule-restore="'+esc(x.id)+'">استرجاع ونشر</button></div>').join('')||'<p style="color:var(--mute)">لا توجد جداول سابقة في الأرشيف.</p>')+'</div></section>';
+}
+async function saveScheduleArchive(){
+ const payload={items:scheduleArchive.items,active_id:scheduleArchive.active_id};
+ const {data,error}=await sb.from('tournament_data').select('data_key').eq('data_key','schedule_archive').maybeSingle();
+ if(error)throw error;
+ const result=data?await sb.from('tournament_data').update({data_value:payload,updated_by:authUser.id}).eq('data_key','schedule_archive'):await sb.from('tournament_data').insert({data_key:'schedule_archive',data_value:payload,updated_by:authUser.id});
+ if(result.error)throw result.error;
+}
+async function publishSchedule(){
+ const msg=document.getElementById('scheduleAdminMsg'),btn=document.getElementById('schedulePublish');
+ if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){if(msg)msg.textContent='النشر متاح للمالك فقط.';return}
+ const title=document.getElementById('scheduleTitle').value.trim(),body=document.getElementById('scheduleText').value.trim(),file=document.getElementById('scheduleImage').files[0];
+ if(!file&&!body){msg.textContent='ارفع صورة أو اكتب تفاصيل الجدول.';return}
+ if(file&&!file.type.startsWith('image/')){msg.textContent='من فضلك اختر ملف صورة صحيح.';return}
+ if(file&&file.size>10*1024*1024){msg.textContent='حجم الصورة يجب ألا يتجاوز 10 ميجابايت.';return}
+ btn.disabled=true;msg.textContent='جاري نشر الجدول...';
+ try{
+  const id=crypto.randomUUID();let image_path=null;
+  if(file){const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';image_path=id+'.'+ext;const up=await sb.storage.from(SCHEDULE_BUCKET).upload(image_path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error}
+  scheduleArchive.items.push({id,title:title||'جدول جديد',text:body,image_path,created_at:new Date().toISOString()});scheduleArchive.active_id=id;
+  await saveScheduleArchive();msg.textContent='تم نشر الجدول الجديد وحفظ السابق في الأرشيف.';render();
+ }catch(e){console.error('Publish schedule error:',e);msg.textContent='تعذر النشر: '+(e.message||'تحقق من إعدادات التخزين والصلاحيات.')}
+ finally{btn.disabled=false}
+}
+async function restoreSchedule(id){
+ if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('استرجاع الجداول متاح للمالك فقط.');return}
+ const previous=scheduleArchive.active_id;scheduleArchive.active_id=id;
+ try{await saveScheduleArchive();render();authMessage('تم استرجاع الجدول ونشره.')}catch(e){scheduleArchive.active_id=previous;authMessage('تعذر استرجاع الجدول: '+(e.message||'خطأ غير معروف'))}
+}
 function schedule(){
+ if(!scheduleArchiveLoaded)return '<h1>جدول الماتشات</h1><p>جاري تحميل الجدول...</p>';
+ const current=activeSchedule();
+ if(current){
+  let image='';
+  if(current.image_path){const u=sb.storage.from(SCHEDULE_BUCKET).getPublicUrl(current.image_path).data.publicUrl;image='<img src="'+esc(u)+'" alt="'+esc(current.title||'جدول المباريات')+'" style="display:block;width:100%;height:auto;border-radius:12px;margin:14px 0">'}
+  return '<h1>'+esc(current.title||'جدول الماتشات')+'</h1><p style="color:var(--mute)">الجدول الحالي المنشور</p>'+image+(current.text?'<div class="card" style="white-space:pre-wrap;line-height:1.9">'+esc(current.text)+'</div>':'')+scheduleManager();
+ }
  const list=D.sched.filter(m=>rf==='الكل'||m.r===rf);
- return`<h1>جدول الماتشات</h1><div class="chips">${['الكل',...RN].map(r=>`<button class="chip ${r===rf?'on':''}" data-a="rf" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>
- <div class="grid">${list.map(m=>{const s=sc(m.n);return`<a class="mc ${RES[m.n]?'done':''}" href="#match-${m.n}"><div class="t"><span>ماتش ${m.n}</span><span class="r">${esc(m.r)}</span></div>${tdy(m.n)}${resH(m.n)}<div class="gs">${m.g.map((g,i)=>`<span>${i+1}. ${esc(g)}</span>`).join('')}</div>${s&&(s[0]+s[1])?`<div class="sc">${esc(s[2].a||'أ')} ${s[0]} – ${s[1]} ${esc(s[2].b||'ب')}</div>`:''}</a>`}).join('')}</div>`}
+ return '<h1>جدول الماتشات</h1>'+scheduleManager()+'<div class="chips">'+['الكل',...RN].map(r=>'<button class="chip '+(r===rf?'on':'')+'" data-a="rf" data-v="'+esc(r)+'">'+esc(r)+'</button>').join('')+'</div><div class="grid">'+list.map(m=>{const z=sc(m.n);return '<a class="mc '+(RES[m.n]?'done':'')+'" href="#match-'+m.n+'"><div class="t"><span>ماتش '+m.n+'</span><span class="r">'+esc(m.r)+'</span></div>'+tdy(m.n)+resH(m.n)+'<div class="gs">'+m.g.map((g,i)=>'<span>'+(i+1)+'. '+esc(g)+'</span>').join('')+'</div>'+(z&&(z[0]+z[1])?'<div class="sc">'+esc(z[2].a||'أ')+' '+z[0]+' – '+z[1]+' '+esc(z[2].b||'ب')+'</div>':'')+'</a>'}).join('')+'</div>';
+}
 function match(n){
  const m=D.sched.find(x=>x.n==n);if(!m)return home();
  const st=S['m'+n]||(S['m'+n]={a:'',b:'',p:m.g.map(()=>[0,0])});
@@ -524,6 +583,8 @@ function render(){
  $('#app').innerHTML=v;document.body.dataset.p=key;document.body.classList.toggle('mt',!!mm);
  if(!mm)window.scrollTo(0,0);
 }
+document.getElementById('app').addEventListener('click',async e=>{const r=e.target.closest('[data-schedule-restore]');if(r)await restoreSchedule(r.dataset.scheduleRestore);if(e.target.id==='schedulePublish')await publishSchedule()});
+loadScheduleArchive();
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,h=location.hash.slice(1);
  if(a==='rf'){rf=t.dataset.v;render()}
