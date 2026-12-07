@@ -113,7 +113,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--logo) 
   <p>سجّل الدخول بحساب الإدارة لمزامنة النتائج والتعديلات بين الأجهزة.</p>
   <label for="authEmail">اسم المستخدم أو البريد الإلكتروني</label><input id="authEmail" type="text" autocomplete="username" required>
   <label for="authPass">كلمة المرور</label><input id="authPass" type="password" autocomplete="current-password" required>
-  <div class="auth-actions"><button class="auth-primary" id="authSubmit" type="submit">تسجيل الدخول</button><button class="auth-secondary" id="authForgot" type="button">نسيت كلمة المرور؟</button><button class="auth-secondary" id="authClose" type="button">إغلاق</button><button class="auth-secondary" id="authLogout" type="button" style="display:none">تسجيل الخروج</button><button class="auth-secondary" id="bankImport" type="button" style="display:none">نقل بنك الأسئلة للسحابة</button><button class="auth-secondary" id="staffToggle" type="button" style="display:none">إضافة موظف</button></div>
+  <div class="auth-actions"><button class="auth-primary" id="authSubmit" type="submit">تسجيل الدخول</button><button class="auth-secondary" id="authForgot" type="button">نسيت كلمة المرور؟</button><button class="auth-secondary" id="authClose" type="button">إغلاق</button><button class="auth-secondary" id="authLogout" type="button" style="display:none">تسجيل الخروج</button><button class="auth-secondary" id="bankImport" type="button" style="display:none">نقل بنك الأسئلة للسحابة</button><button class="auth-secondary" id="staffToggle" type="button" style="display:none">إضافة موظف</button><button class="auth-secondary" id="activityToggle" type="button" style="display:none">سجل النشاطات</button></div>
+  <div id="activityPanel" style="display:none;margin-top:14px;text-align:right"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>آخر التعديلات على البطولة</b><button class="auth-secondary" id="activityRefresh" type="button">تحديث السجل</button></div><div id="activityList" style="margin-top:12px"><p>اضغط تحديث السجل لعرض النشاطات.</p></div></div>
   <div id="staffPanel" style="display:none;margin-top:14px;text-align:right"><label for="staffUsername">اسم المستخدم للموظف</label><input id="staffUsername" type="text" autocomplete="off" placeholder="مثال: ahmed_1"><label for="staffPassword">كلمة مرور الموظف</label><input id="staffPassword" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل"><button class="auth-primary" id="staffCreate" type="button" style="margin-top:10px">إنشاء حساب الموظف</button><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>الموظفون المسجلون</b><button class="auth-secondary" id="staffRefresh" type="button">تحديث القائمة</button></div><div id="staffList" style="margin-top:12px"><p>اضغط تحديث القائمة لعرض الموظفين.</p></div></div>
   <div id="authMsg" aria-live="polite"></div>
  </form>
@@ -199,7 +200,9 @@ const updateAuthButton=()=>{
  b.textContent=authUser?(authProfile?.username||'حساب الإدارة'):'دخول الإدارة';
  if(out)out.style.display=authUser?'inline-block':'none';
  const bi=document.getElementById('bankImport');if(bi)bi.style.display=canManageQuestionBank()?'inline-block':'none';
- const st=document.getElementById('staffToggle');if(st)st.style.display=authUser&&authProfile?.active&&authProfile.role==='owner'?'inline-block':'none';
+ const owner=!!(authUser&&authProfile?.active&&authProfile.role==='owner');
+ const st=document.getElementById('staffToggle');if(st)st.style.display=owner?'inline-block':'none';
+ const al=document.getElementById('activityToggle');if(al)al.style.display=owner?'inline-block':'none';
 };
 const saveLocal=()=>{try{localStorage.setItem('sbh',JSON.stringify(S))}catch(e){}};
 const save=()=>{
@@ -261,6 +264,39 @@ document.getElementById('authBtn').addEventListener('click',()=>{
  authMessage(authUser?'أنت مسجل الدخول بالفعل.':'أدخل بيانات حساب الإدارة.');
 });
 document.getElementById('authClose').addEventListener('click',()=>document.getElementById('authShade').classList.remove('open'));
+document.getElementById('activityToggle').addEventListener('click',()=>{
+ if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('سجل النشاطات متاح للمالك فقط.');return}
+ const panel=document.getElementById('activityPanel');
+ panel.style.display=panel.style.display==='none'?'block':'none';
+ if(panel.style.display==='block')loadActivityLogs();
+});
+document.getElementById('activityRefresh').addEventListener('click',loadActivityLogs);
+async function loadActivityLogs(){
+ const box=document.getElementById('activityList'),btn=document.getElementById('activityRefresh');
+ if(!box)return;
+ if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){box.textContent='سجل النشاطات متاح للمالك فقط.';return}
+ if(btn){btn.disabled=true;btn.textContent='جاري التحميل…'}
+ box.textContent='جاري تحميل السجل…';
+ try{
+  const {data,error}=await sb.from('activity_logs').select('actor_username,data_key,operation,changes,created_at').order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  if(!data?.length){box.innerHTML='<p style="color:var(--mute)">لا توجد تعديلات مسجلة حتى الآن. التعديلات الجديدة ستظهر هنا.</p>';return}
+  const names={app_state:'بيانات البطولة والنتائج',schedule_archive:'أرشيف الجداول'};
+  const ops={INSERT:'إضافة',UPDATE:'تعديل',DELETE:'حذف'};
+  const pretty=v=>{if(v===null||v===undefined)return '—';let z;try{z=typeof v==='string'?v:JSON.stringify(v)}catch(e){z=String(v)}return String(z).length>220?String(z).slice(0,220)+'…':String(z)};
+  box.innerHTML=data.map(log=>{
+   const changes=log.changes&&typeof log.changes==='object'?log.changes:{};
+   const keys=Object.keys(changes);
+   const details=keys.length?keys.map(k=>{
+    const c=changes[k]&&typeof changes[k]==='object'&&('old'in changes[k]||'new'in changes[k])?changes[k]:null;
+    return '<div style="padding:7px 0;border-top:1px solid var(--line)"><b>'+esc(k)+'</b>'+(c?'<div style="font-size:12px;color:var(--mute);overflow-wrap:anywhere">قبل: '+esc(pretty(c.old))+'<br>بعد: '+esc(pretty(c.new))+'</div>':'<div style="font-size:12px;color:var(--mute)">'+esc(pretty(changes[k]))+'</div>')+'</div>';
+   }).join(''):'<div style="font-size:13px;color:var(--mute)">لا توجد تفاصيل إضافية.</div>';
+   const date=new Date(log.created_at);
+   return '<article style="border:1px solid var(--line);border-radius:10px;padding:11px;margin:9px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(log.actor_username||'غير معروف')+'</b><span style="font-size:12px;color:var(--mute)">'+esc(date.toLocaleString('ar-EG'))+'</span></div><div style="font-size:13px;color:var(--mute);margin:3px 0 7px">'+esc(names[log.data_key]||log.data_key)+' · '+esc(ops[log.operation]||log.operation)+'</div>'+details+'</article>';
+  }).join('');
+ }catch(e){console.error('Activity log load error:',e);box.textContent='تعذر تحميل سجل النشاطات: '+(e.message||'خطأ غير معروف')}
+ finally{if(btn){btn.disabled=false;btn.textContent='تحديث السجل'}}
+}
 document.getElementById('staffToggle').addEventListener('click',()=>{
  if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('إدارة الموظفين متاحة للمالك فقط.');return}
  const panel=document.getElementById('staffPanel');
