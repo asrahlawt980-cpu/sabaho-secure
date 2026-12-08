@@ -205,6 +205,19 @@ const TODAY={
 15:{o:1,t:'3:00 – 3:30',a:'El Harifa',b:'Bournemouth FC'},
 16:{o:2,t:'3:00 – 3:30',a:'3ala Allah In Shaa Allah',b:'Free Palestine'},
 17:{o:3,t:'3:00 – 3:30',a:'Team El Shalahef',b:'El Fedaeyeen'}};
+const HELWAN_SCHEDULE=[
+{day:'الأربعاء 9 ديسمبر',office:1,n:'01',time:'2:00 – 2:30 PM',a:'Team El Mazarita',b:'Blaugrana Engineering'},
+{day:'الأربعاء 9 ديسمبر',office:1,n:'04',time:'2:30 – 3:00 PM',a:'El Dakhlawya',b:'Leo Pepsi'},
+{day:'الأربعاء 9 ديسمبر',office:2,n:'02',time:'2:00 – 2:30 PM',a:'Catalonia FC',b:'Kasem Basha'},
+{day:'الأربعاء 9 ديسمبر',office:2,n:'05',time:'2:30 – 3:00 PM',a:'Panchester United',b:'Short w Fanela w Balto'},
+{day:'الأربعاء 9 ديسمبر',office:3,n:'03',time:'2:00 – 2:30 PM',a:'Free Palestine',b:'No Coffee No Code'},
+{day:'الأربعاء 9 ديسمبر',office:3,n:'06',time:'2:30 – 3:00 PM',a:'El Shams',b:'Chappie Hacker Lappy'},
+{day:'الخميس 10 ديسمبر',office:1,n:'07',time:'2:00 – 2:30 PM',a:'White Knight',b:'Salamanca'},
+{day:'الخميس 10 ديسمبر',office:1,n:'10',time:'2:30 – 3:00 PM',a:'El Osta Abdo El Balft',b:'London Derby'},
+{day:'الخميس 10 ديسمبر',office:2,n:'08',time:'2:00 – 2:30 PM',a:'Code Blue',b:'El Fedayeeyen'},
+{day:'الخميس 10 ديسمبر',office:2,n:'11',time:'2:30 – 3:00 PM',a:'El Sekretah',b:'El Matador'},
+{day:'الخميس 10 ديسمبر',office:3,n:'09',time:'2:00 – 2:30 PM',a:'AI',b:'El Harifa'}
+ ];
 const NOW=[9,10,11,12,13,14,15,16,17];
 /* نتايج الماتشات اللي خلصت: w الفايز، l الخسران، s النتيجة (الفايز أولًا) */
 const RES={
@@ -697,7 +710,7 @@ function home(){
  return`<div class="hero"><span class="lg hl"></span><h1>بطولة صباحو كورة الجامعية</h1><p>دليل الحكم: القواعد، جدول الماتشات، بنك الأسئلة، ولوحة نتايج لكل ماتش.</p>
  <div class="stats"><div class="stat"><b>64</b><span>فريق</span></div><div class="stat"><b>63</b><span>ماتش</span></div><div class="stat"><b>${WIN.length}</b><span>فريق فايز</span></div><div class="stat"><b>5</b><span>ألعاب في الماتش</span></div><div class="stat"><b>11</b><span>لعبة</span></div></div><div class="cta"><a class="btn pri" href="#schedule">📅 ابدأ من جدول الماتشات</a><a class="btn" href="#rules">📖 القواعد</a></div></div>
  <div class="grid"><a class="mc" href="#schedule"><div class="t">📅 جدول الماتشات</div><div class="r">من دور الـ64 للنهائي، وتسجل نتيجة كل ماتش</div></a><a class="mc" href="#bank"><div class="t">❓ بنك الأسئلة</div><div class="r">${D.cats.bank.length+D.cats.lists.length+D.cats.act.length+D.cats.who.length} عنصر جاهز للمراجعة، مع إخفاء الإجابات</div></a><a class="mc" href="#standing"><div class="t">🏆 التصنيف</div><div class="r">الفايزين والخاسرين بعد كل ماتش</div></a><a class="mc" href="#rules"><div class="t">📖 القواعد</div><div class="r">شرح الـ11 لعبة والكروت</div></a></div>
- <h2>ماتشات النهارده</h2><p style="color:var(--mute);margin:0 0 10px">كل ماتش 30 دقيقة · 3 ماتشات في كل مكتب</p><div class="grid">${NOW.map(n=>`<a class="mc" href="#match-${n}"><div class="t"><span>ماتش ${n}</span><span class="r">مكتب ${TODAY[n].o} · ${TODAY[n].t} م</span></div><div class="tv"><bdi>${TODAY[n].a}</bdi> <i>vs</i> <bdi>${TODAY[n].b}</bdi></div></a>`).join('')}</div>
+ <h2>📅 جدول جامعة حلوان</h2><div class="card"><h3>11 مباراة على يومين</h3><p>الأربعاء 9 ديسمبر والخميس 10 ديسمبر · 3 مكاتب · من 2:00 إلى 3:00 مساءً.</p><div class="chips"><a class="btn pri" href="#schedule">عرض الجدول كاملًا</a></div></div>
  <h2>جاهزية المحتوى</h2><div class="wrap"><table><tr><th>اللعبة</th><th>الموجود</th><th>المطلوب</th><th>التقدم</th></tr>${rows}</table></div>
  <div class="note">أسئلة كل ماتش (باسورد، التمثيل، اهبد صح، Offside، لبس صاحبك، أنا مين، Top 10، بنك، مزاد برو ماكس، مين في الصورة) موجودة جوه صفحة الماتش تحت كل لعبة. الأسئلة محتاجة مراجعة نهائية من المشرف قبل الاستخدام.</div>`}
 function rules(){
@@ -758,15 +771,12 @@ async function restoreSchedule(id){
  try{await saveScheduleArchive();render();authMessage('تم استرجاع الجدول ونشره.')}catch(e){scheduleArchive.active_id=previous;authMessage('تعذر استرجاع الجدول: '+(e.message||'خطأ غير معروف'))}
 }
 function schedule(){
- if(!scheduleArchiveLoaded)return '<h1>جدول الماتشات</h1><p>جاري تحميل الجدول...</p>';
- const current=activeSchedule();
- if(current){
-  let image='';
-  if(current.image_path){const u=sb.storage.from(SCHEDULE_BUCKET).getPublicUrl(current.image_path).data.publicUrl;image='<img src="'+esc(u)+'" alt="'+esc(current.title||'جدول المباريات')+'" style="display:block;width:100%;height:auto;border-radius:12px;margin:14px 0">'}
-  return '<h1>'+esc(current.title||'جدول الماتشات')+'</h1><p style="color:var(--mute)">الجدول الحالي المنشور</p>'+image+(current.text?'<div class="card" style="white-space:pre-wrap;line-height:1.9">'+esc(current.text)+'</div>':'')+scheduleManager();
- }
- const list=D.sched.filter(m=>rf==='الكل'||m.r===rf);
- return '<h1>جدول الماتشات</h1>'+scheduleManager()+'<div class="chips">'+['الكل',...RN].map(r=>'<button class="chip '+(r===rf?'on':'')+'" data-a="rf" data-v="'+esc(r)+'">'+esc(r)+'</button>').join('')+'</div><div class="grid">'+list.map(m=>{const z=sc(m.n);return '<a class="mc '+(resultFor(m.n)?'done':'')+'" href="#match-'+m.n+'"><div class="t"><span>ماتش '+m.n+'</span><span class="r">'+esc(m.r)+'</span></div>'+tdy(m.n)+resH(m.n)+'<div class="gs">'+m.g.map((g,i)=>'<span>'+(i+1)+'. '+esc(g)+'</span>').join('')+'</div>'+(z&&(z[0]+z[1])?'<div class="sc">'+esc(z[2].a||'أ')+' '+z[0]+' – '+z[1]+' '+esc(z[2].b||'ب')+'</div>':'')+'</a>'}).join('')+'</div>';
+ const days=[...new Set(HELWAN_SCHEDULE.map(x=>x.day))];
+ const dayTables=days.map(day=>{
+  const rows=HELWAN_SCHEDULE.filter(x=>x.day===day).map(x=>'<tr><td><bdi>MATCH '+x.n+'</bdi></td><td>'+esc('Office '+x.office)+'</td><td>'+esc(x.time)+'</td><td><bdi>'+esc(x.a)+'</bdi></td><td><bdi>'+esc(x.b)+'</bdi></td></tr>').join('');
+  return '<h2>📅 '+esc(day)+'</h2><div class="wrap"><table><thead><tr><th>الماتش</th><th>المكتب</th><th>الوقت</th><th>الفريق الأول</th><th>الفريق الثاني</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ }).join('');
+ return '<h1>🏆 MATCH SCHEDULE – HELWAN NATIONAL UNIVERSITY</h1><p style="color:var(--mute)">الجدول الرسمي للمباريات · 9 و10 ديسمبر</p>'+dayTables+'<h2>📌 معلومات عامة</h2><div class="grid"><div class="card"><h3>11 مباراة</h3><p>إجمالي المباريات</p></div><div class="card"><h3>3 مكاتب</h3><p>أماكن إقامة المباريات</p></div><div class="card"><h3>30 دقيقة</h3><p>مدة كل مباراة</p></div><div class="card"><h3>2:00 – 3:00 PM</h3><p>موعد المباريات</p></div></div>';
 }
 function match(n){
  const m=D.sched.find(x=>x.n==n);if(!m)return home();
