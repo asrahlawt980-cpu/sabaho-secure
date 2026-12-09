@@ -164,7 +164,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--logo) 
 
 
 .schedule-match-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin:14px 0 22px}
-.schedule-match-card{background:var(--card);border:2px solid #248b50;border-radius:20px;padding:16px;box-shadow:0 3px 12px #00000012;min-width:0}
+.schedule-match-card{display:block;width:100%;box-sizing:border-box;background:var(--card);border:2px solid #248b50;border-radius:20px;padding:16px;box-shadow:0 3px 12px #00000012;min-width:0;text-decoration:none;color:inherit}
 .schedule-match-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font-weight:800}
 .schedule-match-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-bottom:14px}
 .schedule-match-teams{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;font-size:19px;font-weight:800;text-align:center;line-height:1.5;overflow-wrap:anywhere}
@@ -818,7 +818,7 @@ function schedule(){
   const gameMarkup=games.length?'<div class="schedule-match-games">'+games.map((g,i)=>'<span>'+(i+1)+'. '+esc(g)+'</span>').join('')+'</div>':'';
   const winMarkup=winner?'<div class="schedule-match-winner">'+esc(winner)+' 🏆</div>':'';
   const round=matchDef?.r||x.day||'دور البطولة';
-  return '<article class="schedule-match-card" id="schedule-match-'+esc(n)+'"><div class="schedule-match-top"><span>ماتش '+esc(x.n)+'</span><span>'+esc(round)+'</span></div>'+
+  return '<a href="#match-'+esc(n)+'" class="schedule-match-card" id="schedule-match-'+esc(n)+'"><div class="schedule-match-top"><span>ماتش '+esc(x.n)+'</span><span>'+esc(round)+'</span></div>'+
    '<div class="schedule-match-meta"><span>🏢 مكتب '+esc(x.office||'—')+'</span><span>🕒 '+esc(x.time||'—')+'</span></div>'+
    '<div class="schedule-match-teams"><bdi class="'+teamClass(teamA)+'">'+esc(teamA)+'</bdi><span class="vs">vs</span><bdi class="'+teamClass(teamB)+'">'+esc(teamB)+'</bdi></div>'+winMarkup+gameMarkup+'</a>';
  }).join('');
