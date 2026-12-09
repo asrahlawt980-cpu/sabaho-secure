@@ -820,14 +820,16 @@ function schedule(){
   const round=matchDef?.r||x.day||'دور البطولة';
   return '<article class="schedule-match-card" id="schedule-match-'+esc(n)+'"><div class="schedule-match-top"><span>ماتش '+esc(x.n)+'</span><span>'+esc(round)+'</span></div>'+
    '<div class="schedule-match-meta"><span>🏢 مكتب '+esc(x.office||'—')+'</span><span>🕒 '+esc(x.time||'—')+'</span></div>'+
-   '<div class="schedule-match-teams"><bdi class="'+teamClass(teamA)+'">'+esc(teamA)+'</bdi><span class="vs">vs</span><bdi class="'+teamClass(teamB)+'">'+esc(teamB)+'</bdi></div>'+winMarkup+gameMarkup+'</article>';
+   '<div class="schedule-match-teams"><bdi class="'+teamClass(teamA)+'">'+esc(teamA)+'</bdi><span class="vs">vs</span><bdi class="'+teamClass(teamB)+'">'+esc(teamB)+'</bdi></div>'+winMarkup+gameMarkup+'</a>';
  }).join('');
  return '<h1>🏆 جدول مباريات البطولة</h1><h2>المباريات والنتائج من أول ماتش حتى الآن</h2><div class="schedule-match-list">'+(cards||'<div class="note">لم تتم إضافة مباريات حتى الآن.</div>')+'</div>'+scheduleManager();
 }
 function match(n){
- const m=D.sched.find(x=>x.n==n);if(!m)return home();
- const st=S['m'+n]||(S['m'+n]={a:'',b:'',p:m.g.map(()=>[0,0])});
- const T0=TODAY[n];if(T0){if(!st.a)st.a=T0.a;if(!st.b)st.b=T0.b}
+ const scheduleEntry=(activeSchedule()?.matches||[]).find(x=>String(x.n).replace(/^0+/,'')===String(n))||null;
+ const extraEntry=({18:{day:'الأربعاء 9 ديسمبر',office:1,time:'2:00 – 2:30 م',a:'Team El Mazarita',b:'Blaugrana Engineering'},19:{day:'الأربعاء 9 ديسمبر',office:1,time:'2:30 – 3:00 م',a:'El Dakhlawya',b:'Leo Pepsi'},20:{day:'الأربعاء 9 ديسمبر',office:2,time:'2:00 – 2:30 م',a:'Catalonia FC',b:'Kasem Basha'},21:{day:'الأربعاء 9 ديسمبر',office:2,time:'2:30 – 3:00 م',a:'Panchester United',b:'Short w Fanela w Balto'},22:{day:'الأربعاء 9 ديسمبر',office:3,time:'2:00 – 2:30 م',a:'Free Palestine',b:'No Coffee No Code'},23:{day:'الأربعاء 9 ديسمبر',office:3,time:'2:30 – 3:00 م',a:'El Shams',b:'Chappie Hacker Lappy'},24:{day:'الخميس 10 ديسمبر',office:1,time:'2:00 – 2:30 م',a:'White Knight',b:'Salamanca'},25:{day:'الخميس 10 ديسمبر',office:1,time:'2:30 – 3:00 م',a:'El Osta Abdo El Balft',b:'London Derby'},26:{day:'الخميس 10 ديسمبر',office:2,time:'2:00 – 2:30 م',a:'Code Blue',b:'El Fedayeeyen'},27:{day:'الخميس 10 ديسمبر',office:2,time:'2:30 – 3:00 م',a:'El Sekretah',b:'El Matador'},28:{day:'الخميس 10 ديسمبر',office:3,time:'2:00 – 2:30 م',a:'AI',b:'El Harifa'}})[n];
+ const m=D.sched.find(x=>x.n==n)||{n:+n,r:scheduleEntry?.day||extraEntry?.day||'دور البطولة',g:['باسورد','التمثيل','اهبد صح','Offside','لبس صاحبك']};
+ const T0=TODAY[n]||(scheduleEntry?{o:scheduleEntry.office,t:scheduleEntry.time,a:scheduleEntry.a,b:scheduleEntry.b}:extraEntry?{o:extraEntry.office,t:extraEntry.time,a:extraEntry.a,b:extraEntry.b}:null);
+ const st=S['m'+n]||(S['m'+n]={a:T0?.a||'',b:T0?.b||'',p:m.g.map(()=>[0,0])});if(T0){if(!st.a)st.a=T0.a;if(!st.b)st.b=T0.b}
  const[a,b]=sc(n);const nm=(x,d)=>esc(x||d);const locked=!!st.result&&st.result.locked!==false;const owner=!!authUser&&authProfile?.role==='owner'&&!!authProfile?.active;
  const rule=g=>(RULES.find(r=>r[0]===g)||[])[1]||'';
  return`<a class="btn" href="#schedule">→ الجدول</a><h1 style="margin-top:12px">ماتش ${n} <small style="font-size:15px;color:var(--mute)">${esc(m.r)}</small></h1>${T0?`<div class="tdy" style="font-size:15px"><span>🏢 مكتب ${T0.o}</span><span>🕑 ${T0.t} م</span></div><div class="late">⏰ الفريق اللي يتأخر أكتر من 5 دقايق عن بداية الماتش يتحسب خاسر.</div>`:''}
