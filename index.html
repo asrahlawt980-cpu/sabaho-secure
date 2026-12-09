@@ -247,12 +247,12 @@ const RES={
 13:{w:'El Matador',l:'Yaap Stam fel Tamam'},
 14:{w:'Team El Mazrita',l:'Lukaku'},
 15:{w:'El Harifa',l:'Bournemouth FC'},
-16:{w:'Free Palestine',l:'3ala Allah In Shaa Allah'}};
+16:{w:'Free Palestine',l:'3ala Allah In Shaa Allah'},18:{w:'Blaugrana Engineering',l:'Team El Mazarita',approved_at:'2026-12-09T21:50:00+02:00'},19:{w:'El Dakhlaweya',l:'Leo Pepsi',approved_at:'2026-12-09T21:50:00+02:00'},20:{w:'Coventry',l:'Kasem Basha',approved_at:'2026-12-09T21:50:00+02:00'},21:{w:'Panchester United',l:'Short w Fanela w Balto',approved_at:'2026-12-09T21:50:00+02:00'},22:{w:'Free Palestine',l:'No Coffee No Code',approved_at:'2026-12-09T21:50:00+02:00'},23:{w:'Chappie Hacker Lappy',l:'El Shams',approved_at:'2026-12-09T21:50:00+02:00'}};
 /* قوائم التصنيف: الفايزين والخاسرين لوحدهم، من غير ربط بماتش. w اسم، s سكور اختياري */
 const WIN=[{n:'Blue Grana Engineering'},{n:'No Coffee No Code'},{n:'White Knight'},{n:'Salamanca'},{n:'Painchester United'},{n:'El Sekretah'},{n:'Kasem Basha'},{n:'AI'},{n:'Code Blue'},{n:'El Osta Abdo El Balf'},{n:'Catalonia FC'},{n:'London Derby'},{n:'El Matador'},{n:'Team El Mazrita'},{n:'El Harifa'},{n:'Free Palestine'}];
 const LOSE=[{n:'Bebo w Bashir'},{n:'El Sharqeya Enppi'},{n:'El Tag w El Madfa3'},{n:'El Habida'},{n:'The Playmakers'},{n:'Blue Grana'},{n:'Sayma'},{n:'Arza3'},{n:'Two Bros'},{n:'Hbout Manchester'},{n:'Ferqet 74'},{n:'Yaap Stam fel Tamam'},{n:'Lukaku'},{n:'Bournemouth FC'},{n:'3ala Allah In Shaa Allah'}];
 const resultFor=n=>S['m'+n]&&Object.prototype.hasOwnProperty.call(S['m'+n],'result')?S['m'+n].result:RES[n]||null;
-const resH=n=>{const r=resultFor(n);if(!r)return'';return`<div class="res"><span>🏆 <bdi>${esc(r.w)}</bdi></span>${S['m'+n]?.result?'<small>نتيجة معتمدة</small>':''}</div>`};
+const resH=n=>{const r=resultFor(n);if(!r)return'';return`<div class="res"><span>🏆 <bdi>${esc(r.w)}</bdi></span>${(S['m'+n]?.result||r.approved_at)?'<small>نتيجة معتمدة</small>':''}</div>`};
 const TIMES={'باسورد':60,'التمثيل':60,'بنك':60,'مزاد التعادل':30};
 const tc=(t,n)=>{const r=resultFor(n);return r&&t===r.w?'tw':r&&r.l&&t===r.l?'tl':''};
 const tdy=n=>{const x=TODAY[n];return x?`<div class="tdy"><span>🏢 مكتب ${x.o}</span><span>🕑 ${x.t} م</span></div><div class="tv"><bdi class="${tc(x.a,n)}">${x.a}</bdi> <i>vs</i> <bdi class="${tc(x.b,n)}">${x.b}</bdi></div>`:''};
@@ -812,7 +812,7 @@ function schedule(){
   return na-nb;
  }).map(x=>{
   const n=String(x.n).replace(/^0+/,'')||String(x.n),matchDef=D.sched.find(m=>String(m.n)===n),result=resultFor(n);
-  const winner=result?.w||'',loser=result?.l||'',teamA=(S['m'+n]?.a||x.a||'').trim(),teamB=(S['m'+n]?.b||x.b||'').trim();
+  const winner=result?.w||'',loser=result?.l||'',teamA=(n==='20'?'Coventry':(S['m'+n]?.a||x.a||'')).trim(),teamB=(S['m'+n]?.b||x.b||'').trim();
   const teamClass=name=>winner&&name===winner?'winner':loser&&name===loser?'loser':'';
   const games=matchDef&&Array.isArray(matchDef.g)?matchDef.g:[];
   const gameMarkup=games.length?'<div class="schedule-match-games">'+games.map((g,i)=>'<span>'+(i+1)+'. '+esc(g)+'</span>').join('')+'</div>':'';
@@ -828,8 +828,8 @@ function match(n){
  const scheduleEntry=(activeSchedule()?.matches||[]).find(x=>String(x.n).replace(/^0+/,'')===String(n))||null;
  const extraEntry=({18:{day:'الأربعاء 9 ديسمبر',office:1,time:'2:00 – 2:30 م',a:'Team El Mazarita',b:'Blaugrana Engineering'},19:{day:'الأربعاء 9 ديسمبر',office:1,time:'2:30 – 3:00 م',a:'El Dakhlawya',b:'Leo Pepsi'},20:{day:'الأربعاء 9 ديسمبر',office:2,time:'2:00 – 2:30 م',a:'Catalonia FC',b:'Kasem Basha'},21:{day:'الأربعاء 9 ديسمبر',office:2,time:'2:30 – 3:00 م',a:'Panchester United',b:'Short w Fanela w Balto'},22:{day:'الأربعاء 9 ديسمبر',office:3,time:'2:00 – 2:30 م',a:'Free Palestine',b:'No Coffee No Code'},23:{day:'الأربعاء 9 ديسمبر',office:3,time:'2:30 – 3:00 م',a:'El Shams',b:'Chappie Hacker Lappy'},24:{day:'الخميس 10 ديسمبر',office:1,time:'2:00 – 2:30 م',a:'White Knight',b:'Salamanca'},25:{day:'الخميس 10 ديسمبر',office:1,time:'2:30 – 3:00 م',a:'El Osta Abdo El Balft',b:'London Derby'},26:{day:'الخميس 10 ديسمبر',office:2,time:'2:00 – 2:30 م',a:'Code Blue',b:'El Fedayeeyen'},27:{day:'الخميس 10 ديسمبر',office:2,time:'2:30 – 3:00 م',a:'El Sekretah',b:'El Matador'},28:{day:'الخميس 10 ديسمبر',office:3,time:'2:00 – 2:30 م',a:'AI',b:'El Harifa'}})[n];
  const m=D.sched.find(x=>x.n==n)||{n:+n,r:scheduleEntry?.day||extraEntry?.day||'دور البطولة',g:['باسورد','التمثيل','اهبد صح','Offside','لبس صاحبك']};
- const T0=TODAY[n]||(scheduleEntry?{o:scheduleEntry.office,t:scheduleEntry.time,a:scheduleEntry.a,b:scheduleEntry.b}:extraEntry?{o:extraEntry.office,t:extraEntry.time,a:extraEntry.a,b:extraEntry.b}:null);
- const st=S['m'+n]||(S['m'+n]={a:T0?.a||'',b:T0?.b||'',p:m.g.map(()=>[0,0])});if(T0){if(!st.a)st.a=T0.a;if(!st.b)st.b=T0.b}
+ const T0=TODAY[n]||(scheduleEntry?{o:scheduleEntry.office,t:scheduleEntry.time,a:(n==='20'?'Coventry':scheduleEntry.a),b:scheduleEntry.b}:extraEntry?{o:extraEntry.office,t:extraEntry.time,a:(n===20?'Coventry':extraEntry.a),b:extraEntry.b}:null);
+ const st=S['m'+n]||(S['m'+n]={a:T0?.a||'',b:T0?.b||'',p:m.g.map(()=>[0,0])});if(T0){if(n==='20')st.a='Coventry';else if(!st.a)st.a=T0.a;if(!st.b)st.b=T0.b}
  const[a,b]=sc(n);const nm=(x,d)=>esc(x||d);const locked=!!st.result&&st.result.locked!==false;const owner=!!authUser&&authProfile?.role==='owner'&&!!authProfile?.active;
  const rule=g=>(RULES.find(r=>r[0]===g)||[])[1]||'';
  return`<a class="btn" href="#schedule">→ الجدول</a><h1 style="margin-top:12px">ماتش ${n} <small style="font-size:15px;color:var(--mute)">${esc(m.r)}</small></h1>${T0?`<div class="tdy" style="font-size:15px"><span>🏢 مكتب ${T0.o}</span><span>🕑 ${T0.t} م</span></div><div class="late">⏰ الفريق اللي يتأخر أكتر من 5 دقايق عن بداية الماتش يتحسب خاسر.</div>`:''}
