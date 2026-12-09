@@ -747,12 +747,11 @@ function activeSchedule(){return scheduleArchive.items.find(x=>x.id===scheduleAr
 function scheduleManager(){
  if(!authUser||authProfile?.role!=='owner'||!authProfile?.active)return '';
  const old=scheduleArchive.items.filter(x=>x.id!==scheduleArchive.active_id).slice().reverse();
- return '<section class="card" style="margin:16px 0"><h2>🗓️ إدارة الجداول (للمالك فقط)</h2>'+
+ return '<section class="card" style="margin:16px 0"><h2>🗓️ إدارة جدول المباريات (للمالك فقط)</h2>'+
  '<label style="display:block;margin:10px 0 5px">عنوان الجدول</label><input id="scheduleTitle" type="text" placeholder="مثال: جدول دور الـ32" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit">'+
- '<label style="display:block;margin:10px 0 5px">صور الجدول (تقدر تختار أكتر من صورة)</label><input id="scheduleImage" type="file" accept="image/*" multiple style="max-width:100%">'+
- '<label style="display:block;margin:10px 0 5px">بيانات المباريات — كل مباراة في سطر</label><textarea id="scheduleText" rows="6" placeholder="اليوم | المكتب | رقم المباراة | الوقت | الفريق الأول | الفريق الثاني&#10;الأربعاء 9 ديسمبر | 1 | 01 | 2:00 - 2:30 | الفريق أ | الفريق ب&#10;الأربعاء 9 ديسمبر | 2 | 02 | 2:30 - 3:00 | الفريق ج | الفريق د" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit"></textarea>'+
- '<p style="color:var(--mute);font-size:12px;margin:5px 0">افصل بين البيانات بعلامة | بالترتيب الموضح. الصور هتظهر في معرض. تقدر تستخرج النص منها، راجعه وحوّله لأسطر مفصولة بعلامة | قبل النشر.</p>'+
- '<button class="auth-secondary" id="scheduleOcr" type="button" style="margin-top:12px">🔎 استخراج النص من الصور</button> <button class="auth-primary" id="schedulePublish" type="button" style="margin-top:12px">إضافة الجدول الجديد مع الاحتفاظ بالقديم</button><div id="scheduleOcrMsg" style="margin-top:7px;color:var(--mute);font-size:13px"></div><div id="scheduleAdminMsg" style="margin-top:8px;color:var(--mute);font-size:13px"></div>'+
+ '<label style="display:block;margin:10px 0 5px">بيانات المباريات — كل مباراة في سطر</label><textarea id="scheduleText" rows="6" placeholder="اليوم | المكتب | رقم المباراة | الوقت | الفريق الأول | الفريق الثاني" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit"></textarea>'+
+ '<p style="color:var(--mute);font-size:12px;margin:5px 0">لا يوجد رفع صور هنا. لإضافة جدول جديد، أرسل البيانات نصيًا وسيتم ضمها للمباريات الحالية دون حذفها.</p>'+
+ '<button class="auth-primary" id="schedulePublish" type="button" style="margin-top:12px">إضافة المباريات مع الاحتفاظ بالقديم</button><div id="scheduleAdminMsg" style="margin-top:8px;color:var(--mute);font-size:13px"></div>'+
  '<h3 style="margin-top:18px">أرشيف الجداول السابقة</h3><div id="scheduleArchiveList">'+(old.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:9px;margin:7px 0;flex-wrap:wrap"><span>'+esc(x.title||'جدول بدون عنوان')+' — '+new Date(x.created_at).toLocaleDateString('ar-EG')+'</span><button class="auth-secondary" type="button" data-schedule-restore="'+esc(x.id)+'">استرجاع ونشر</button></div>').join('')||'<p style="color:var(--mute)">لا توجد جداول سابقة في الأرشيف.</p>')+'</div></section>';
 }
 async function saveScheduleArchive(){
@@ -765,57 +764,26 @@ async function saveScheduleArchive(){
 async function publishSchedule(){
  const msg=document.getElementById('scheduleAdminMsg'),btn=document.getElementById('schedulePublish');
  if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){if(msg)msg.textContent='النشر متاح للمالك فقط.';return}
- const title=document.getElementById('scheduleTitle').value.trim(),body=document.getElementById('scheduleText').value.trim(),files=[...(document.getElementById('scheduleImage').files||[])];
- if(!files.length&&!body){msg.textContent='ارفع صورة واحدة على الأقل أو اكتب بيانات المباريات.';return}
- if(files.some(f=>!f.type.startsWith('image/'))){msg.textContent='اختار صورًا فقط من فضلك.';return}
- if(files.some(f=>f.size>10*1024*1024)){msg.textContent='حجم كل صورة يجب ألا يتجاوز 10 ميجابايت.';return}
- btn.disabled=true;msg.textContent='جاري تجهيز ونشر الجدول...';
+ const title=document.getElementById('scheduleTitle').value.trim(),body=document.getElementById('scheduleText').value.trim();
+ if(!body){msg.textContent='اكتب بيانات المباريات أولًا.';return}
+ btn.disabled=true;msg.textContent='جاري إضافة المباريات…';
  try{
-  const id=crypto.randomUUID(),image_paths=[];
-  for(let i=0;i<files.length;i++){
-   const f=files[i],ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg',path=id+'-'+(i+1)+'.'+ext;
-   const up=await sb.storage.from(SCHEDULE_BUCKET).upload(path,f,{contentType:f.type,upsert:false});if(up.error)throw up.error;image_paths.push(path);
-  }
   const matches=[];
   body.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
    if(line.startsWith('#')||line.split('|').length<6)return;
    const p=line.split('|').map(x=>x.trim());
    if(p.length>=6&&p.slice(0,6).every(Boolean))matches.push({day:p[0],office:p[1],n:p[2],time:p[3],a:p[4],b:p[5]});
   });
-  const previous=activeSchedule();
-  const oldMatches=previous&&Array.isArray(previous.matches)?previous.matches:[];
+  if(!matches.length)throw new Error('لم أجد مباريات صحيحة. استخدم: اليوم | المكتب | رقم المباراة | الوقت | الفريق الأول | الفريق الثاني');
+  const previous=activeSchedule(),oldMatches=previous&&Array.isArray(previous.matches)?previous.matches:[];
   const combinedMatches=[...oldMatches];
   matches.forEach(m=>{const key=String(m.n).replace(/^0+/,'')+'|'+m.day+'|'+m.a+'|'+m.b;const exists=combinedMatches.some(x=>String(x.n).replace(/^0+/,'')+'|'+x.day+'|'+x.a+'|'+x.b===key);if(!exists)combinedMatches.push(m)});
-  const oldPaths=previous?(Array.isArray(previous.image_paths)?previous.image_paths:(previous.image_path?[previous.image_path]:[])):[];
-  const combinedPaths=[...oldPaths,...image_paths];
-  const combinedText=[previous?.text,body].filter(Boolean).join('\\n\\n');
-  scheduleArchive.items.push({id,title:title||'جدول محدث',text:combinedText,matches:combinedMatches,image_paths:combinedPaths,image_path:combinedPaths[0]||null,created_at:new Date().toISOString()});scheduleArchive.active_id=id;
-  await saveScheduleArchive();msg.textContent='تم نشر الجدول وحفظ الجدول السابق في الأرشيف.';render();
- }catch(e){console.error('Publish schedule error:',e);msg.textContent='تعذر النشر: '+(e.message||'تحقق من إعدادات التخزين والصلاحيات.')}
+  const id=crypto.randomUUID();
+  scheduleArchive.items.push({id,title:title||'جدول محدث',text:[previous?.text,body].filter(Boolean).join('\\n\\n'),matches:combinedMatches,image_paths:[],image_path:null,created_at:new Date().toISOString()});scheduleArchive.active_id=id;
+  await saveScheduleArchive();msg.textContent='تمت إضافة المباريات وحفظ الجدول السابق في الأرشيف.';render();
+ }catch(e){console.error('Publish schedule error:',e);msg.textContent='تعذرت الإضافة: '+(e.message||'خطأ غير معروف')}
  finally{btn.disabled=false}
 }
-async function extractScheduleImageText(){
- const files=[...(document.getElementById('scheduleImage')?.files||[])],msg=document.getElementById('scheduleOcrMsg'),btn=document.getElementById('scheduleOcr');
- if(!files.length){if(msg)msg.textContent='اختار صورة الجدول الأول.';return}
- if(btn){btn.disabled=true;btn.textContent='جاري قراءة الصور…'}
- if(msg)msg.textContent='جاري استخراج النص. راجع النتيجة يدويًا لأن قراءة الصور قد تخطئ في الأسماء والأرقام.';
- try{
-  if(!window.Tesseract){
-   await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('تعذر تحميل أداة قراءة الصور'));document.head.appendChild(sc)});
-  }
-  const output=[];
-  for(let i=0;i<files.length;i++){
-   if(msg)msg.textContent='قراءة الصورة '+(i+1)+' من '+files.length+'…';
-   const result=await Tesseract.recognize(files[i],'eng+ara');
-   output.push('--- صورة '+(i+1)+' ---\\n'+(result.data?.text||''));
-  }
-  const area=document.getElementById('scheduleText');
-  area.value=(area.value.trim()?area.value.trim()+'\\n\\n':'')+output.join('\\n\\n');
-  if(msg)msg.textContent='تم استخراج النص ووضعه في خانة البيانات. راجع أسماء الفرق وأرقام المباريات، ثم رتّب كل مباراة بهذا الشكل: اليوم | المكتب | رقم المباراة | الوقت | الفريق الأول | الفريق الثاني.';
- }catch(e){console.error('Schedule OCR error:',e);if(msg)msg.textContent='تعذر استخراج النص: '+(e.message||'خطأ غير معروف')}
- finally{if(btn){btn.disabled=false;btn.textContent='🔎 استخراج النص من الصور'}}
-}
-document.getElementById('scheduleOcr')?.addEventListener('click',extractScheduleImageText);
 async function restoreSchedule(id){
  if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('استرجاع الجداول متاح للمالك فقط.');return}
  const previous=scheduleArchive.active_id;scheduleArchive.active_id=id;
@@ -823,36 +791,37 @@ async function restoreSchedule(id){
 }
 function schedule(){
  const item=activeSchedule();
- const sourceMatches=item?(Array.isArray(item.matches)?item.matches:[]):HELWAN_SCHEDULE;
+ const base=Object.entries(TODAY).map(([n,x])=>({day:'الجدول الأساسي',office:x.o,n:String(n),time:x.t+' م',a:x.a,b:x.b}));
+ const extra=[
+ {day:'الأربعاء 9 ديسمبر',office:1,n:'18',time:'2:00 – 2:30 م',a:'Team El Mazarita',b:'Blaugrana Engineering'},
+ {day:'الأربعاء 9 ديسمبر',office:1,n:'19',time:'2:30 – 3:00 م',a:'El Dakhlawya',b:'Leo Pepsi'},
+ {day:'الأربعاء 9 ديسمبر',office:2,n:'20',time:'2:00 – 2:30 م',a:'Catalonia FC',b:'Kasem Basha'},
+ {day:'الأربعاء 9 ديسمبر',office:2,n:'21',time:'2:30 – 3:00 م',a:'Panchester United',b:'Short w Fanela w Balto'},
+ {day:'الأربعاء 9 ديسمبر',office:3,n:'22',time:'2:00 – 2:30 م',a:'Free Palestine',b:'No Coffee No Code'},
+ {day:'الأربعاء 9 ديسمبر',office:3,n:'23',time:'2:30 – 3:00 م',a:'El Shams',b:'Chappie Hacker Lappy'},
+ {day:'الخميس 10 ديسمبر',office:1,n:'24',time:'2:00 – 2:30 م',a:'White Knight',b:'Salamanca'},
+ {day:'الخميس 10 ديسمبر',office:1,n:'25',time:'2:30 – 3:00 م',a:'El Osta Abdo El Balft',b:'London Derby'},
+ {day:'الخميس 10 ديسمبر',office:2,n:'26',time:'2:00 – 2:30 م',a:'Code Blue',b:'El Fedayeeyen'},
+ {day:'الخميس 10 ديسمبر',office:2,n:'27',time:'2:30 – 3:00 م',a:'El Sekretah',b:'El Matador'},
+ {day:'الخميس 10 ديسمبر',office:3,n:'28',time:'2:00 – 2:30 م',a:'AI',b:'El Harifa'}
+ ];
+ const sourceMatches=item?(Array.isArray(item.matches)?item.matches:[]):[...base,...extra];
  const cards=sourceMatches.slice().sort((a,b)=>{
   const na=parseInt(String(a.n).replace(/\\D/g,''),10)||0,nb=parseInt(String(b.n).replace(/\\D/g,''),10)||0;
   return na-nb;
  }).map(x=>{
-  const n=String(x.n).replace(/^0+/,'')||String(x.n);
-  const matchDef=D.sched.find(m=>String(m.n)===n);
-  const result=resultFor(n);
-  const winner=result?.w||'',loser=result?.l||'';
-  const teamA=(S['m'+n]?.a||x.a||'').trim(),teamB=(S['m'+n]?.b||x.b||'').trim();
+  const n=String(x.n).replace(/^0+/,'')||String(x.n),matchDef=D.sched.find(m=>String(m.n)===n),result=resultFor(n);
+  const winner=result?.w||'',loser=result?.l||'',teamA=(S['m'+n]?.a||x.a||'').trim(),teamB=(S['m'+n]?.b||x.b||'').trim();
   const teamClass=name=>winner&&name===winner?'winner':loser&&name===loser?'loser':'';
   const games=matchDef&&Array.isArray(matchDef.g)?matchDef.g:[];
-  const gameMarkup=games.length?'<div class="schedule-match-games">'+games.map((g,i)=>'<span>'+ (i+1)+'. '+esc(g)+'</span>').join('')+'</div>':'';
+  const gameMarkup=games.length?'<div class="schedule-match-games">'+games.map((g,i)=>'<span>'+(i+1)+'. '+esc(g)+'</span>').join('')+'</div>':'';
   const winMarkup=winner?'<div class="schedule-match-winner">'+esc(winner)+' 🏆</div>':'';
-  const round=matchDef?.r||'دور البطولة';
-  return '<article class="schedule-match-card" id="schedule-match-'+esc(n)+'">'+
-   '<div class="schedule-match-top"><span>ماتش '+esc(x.n)+'</span><span>'+esc(round)+'</span></div>'+
+  const round=matchDef?.r||x.day||'دور البطولة';
+  return '<article class="schedule-match-card" id="schedule-match-'+esc(n)+'"><div class="schedule-match-top"><span>ماتش '+esc(x.n)+'</span><span>'+esc(round)+'</span></div>'+
    '<div class="schedule-match-meta"><span>🏢 مكتب '+esc(x.office||'—')+'</span><span>🕒 '+esc(x.time||'—')+'</span></div>'+
-   '<div class="schedule-match-teams"><bdi class="'+teamClass(teamA)+'">'+esc(teamA)+'</bdi><span class="vs">vs</span><bdi class="'+teamClass(teamB)+'">'+esc(teamB)+'</bdi></div>'+
-   winMarkup+gameMarkup+'</article>';
+   '<div class="schedule-match-teams"><bdi class="'+teamClass(teamA)+'">'+esc(teamA)+'</bdi><span class="vs">vs</span><bdi class="'+teamClass(teamB)+'">'+esc(teamB)+'</bdi></div>'+winMarkup+gameMarkup+'</article>';
  }).join('');
- const paths=item?(Array.isArray(item.image_paths)&&item.image_paths.length?item.image_paths:(item.image_path?[item.image_path]:[])):[];
- const pics=paths.map(path=>{const u=sb.storage.from(SCHEDULE_BUCKET).getPublicUrl(path).data.publicUrl;return '<img src="'+esc(u)+'" alt="صورة جدول المباريات" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin:10px 0">'}).join('');
- const title=item?.title||'جدول المباريات';
- const updated=item?.created_at?'<p style="color:var(--mute)">آخر تحديث: '+new Date(item.created_at).toLocaleDateString('ar-EG')+'</p>':'';
- return '<h1>🏆 '+esc(title)+'</h1>'+updated+
-  '<h2>🏆 مباريات البطولة ونتائجها من أول ماتش حتى الآن</h2>'+
-  '<div class="schedule-match-list">'+(cards||'<div class="note">لم تتم إضافة مباريات حتى الآن.</div>')+'</div>'+
-  (item?.text&&!item.matches?.length?'<div class="card" style="white-space:pre-wrap">'+esc(item.text)+'</div>':'')+
-  (pics?'<h2>📸 صور الجداول المرفوعة</h2>'+pics:'')+scheduleManager();
+ return '<h1>🏆 جدول مباريات البطولة</h1><h2>المباريات والنتائج من أول ماتش حتى الآن</h2><div class="schedule-match-list">'+(cards||'<div class="note">لم تتم إضافة مباريات حتى الآن.</div>')+'</div>'+scheduleManager();
 }
 function match(n){
  const m=D.sched.find(x=>x.n==n);if(!m)return home();
