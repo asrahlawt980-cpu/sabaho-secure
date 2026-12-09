@@ -162,6 +162,18 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--logo) 
   #tm{inset-inline-start:8px}
 }
 
+
+.schedule-match-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin:14px 0 22px}
+.schedule-match-card{background:var(--card);border:2px solid #248b50;border-radius:20px;padding:16px;box-shadow:0 3px 12px #00000012;min-width:0}
+.schedule-match-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font-weight:800}
+.schedule-match-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-bottom:14px}
+.schedule-match-teams{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;font-size:19px;font-weight:800;text-align:center;line-height:1.5;overflow-wrap:anywhere}
+.schedule-match-teams .vs{font-size:14px;color:var(--mute);font-weight:600}
+.schedule-match-teams .winner{color:#16964f}.schedule-match-teams .loser{color:#c43d45}
+.schedule-match-winner{text-align:center;color:var(--green);font-weight:800;margin:12px 0 4px}
+.schedule-match-games{display:flex;gap:7px 12px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.schedule-match-games span{background:var(--gl);border-radius:7px;padding:3px 8px}
+@media(max-width:560px){.schedule-match-list{grid-template-columns:1fr}.schedule-match-card{padding:14px}.schedule-match-teams{font-size:17px}}
 </style>
 </head>
 <body>
@@ -770,7 +782,14 @@ async function publishSchedule(){
    const p=line.split('|').map(x=>x.trim());
    if(p.length>=6&&p.slice(0,6).every(Boolean))matches.push({day:p[0],office:p[1],n:p[2],time:p[3],a:p[4],b:p[5]});
   });
-  scheduleArchive.items.push({id,title:title||'جدول جديد',text:body,matches,image_paths,image_path:image_paths[0]||null,created_at:new Date().toISOString()});scheduleArchive.active_id=id;
+  const previous=activeSchedule();
+  const oldMatches=previous&&Array.isArray(previous.matches)?previous.matches:[];
+  const combinedMatches=[...oldMatches];
+  matches.forEach(m=>{const key=String(m.n).replace(/^0+/,'')+'|'+m.day+'|'+m.a+'|'+m.b;const exists=combinedMatches.some(x=>String(x.n).replace(/^0+/,'')+'|'+x.day+'|'+x.a+'|'+x.b===key);if(!exists)combinedMatches.push(m)});
+  const oldPaths=previous?(Array.isArray(previous.image_paths)?previous.image_paths:(previous.image_path?[previous.image_path]:[])):[];
+  const combinedPaths=[...oldPaths,...image_paths];
+  const combinedText=[previous?.text,body].filter(Boolean).join('\\n\\n');
+  scheduleArchive.items.push({id,title:title||'جدول محدث',text:combinedText,matches:combinedMatches,image_paths:combinedPaths,image_path:combinedPaths[0]||null,created_at:new Date().toISOString()});scheduleArchive.active_id=id;
   await saveScheduleArchive();msg.textContent='تم نشر الجدول وحفظ الجدول السابق في الأرشيف.';render();
  }catch(e){console.error('Publish schedule error:',e);msg.textContent='تعذر النشر: '+(e.message||'تحقق من إعدادات التخزين والصلاحيات.')}
  finally{btn.disabled=false}
@@ -782,26 +801,36 @@ async function restoreSchedule(id){
 }
 function schedule(){
  const item=activeSchedule();
- if(item){
-  const matches=Array.isArray(item.matches)?item.matches:[];
-  const days=[...new Set(matches.map(x=>x.day))];
-  const tables=days.map(day=>{
-   const rows=matches.filter(x=>x.day===day).map(x=>'<tr><td><bdi>'+esc(x.n)+'</bdi></td><td>'+esc(x.office)+'</td><td>'+esc(x.time)+'</td><td><bdi><b>'+esc(x.a)+'</b></bdi></td><td><bdi><b>'+esc(x.b)+'</b></bdi></td></tr>').join('');
-   return '<h2>📅 '+esc(day)+'</h2><div class="wrap"><table><thead><tr><th>المباراة</th><th>المكتب</th><th>الوقت</th><th>الفريق الأول</th><th>الفريق الثاني</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
-  }).join('');
-  const paths=Array.isArray(item.image_paths)&&item.image_paths.length?item.image_paths:(item.image_path?[item.image_path]:[]);
-  const pics=paths.map(path=>{const u=sb.storage.from(SCHEDULE_BUCKET).getPublicUrl(path).data.publicUrl;return '<img src="'+esc(u)+'" alt="صورة جدول المباريات" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin:10px 0">'}).join('');
-  const textOnly=!matches.length&&item.text?'<div class="card" style="white-space:pre-wrap;line-height:1.9">'+esc(item.text)+'</div>':'';
-  return '<h1>🏆 '+esc(item.title||'جدول المباريات')+'</h1><p style="color:var(--mute)">آخر تحديث: '+new Date(item.created_at).toLocaleDateString('ar-EG')+'</p>'+
-   (tables?'<div class="schedule-poster">'+tables+'</div>':'')+'<h2>🏆 نتائج البطولة من أول ماتش حتى الآن</h2>'+standing()+textOnly+(pics?'<h2>📸 صور الجدول</h2>'+pics:'')+
-   scheduleManager();
- }
- const days=[...new Set(HELWAN_SCHEDULE.map(x=>x.day))];
- const dayTables=days.map(day=>{
-  const rows=HELWAN_SCHEDULE.filter(x=>x.day===day).map(x=>'<tr><td><bdi>MATCH '+x.n+'</bdi></td><td>'+esc('Office '+x.office)+'</td><td>'+esc(x.time)+'</td><td><bdi>'+esc(x.a)+'</bdi></td><td><bdi>'+esc(x.b)+'</bdi></td></tr>').join('');
-  return '<h2>📅 '+esc(day)+'</h2><div class="wrap"><table><thead><tr><th>الماتش</th><th>المكتب</th><th>الوقت</th><th>الفريق الأول</th><th>الفريق الثاني</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ const sourceMatches=item&&Array.isArray(item.matches)&&item.matches.length?item.matches:HELWAN_SCHEDULE;
+ const cards=sourceMatches.slice().sort((a,b)=>{
+  const na=parseInt(String(a.n).replace(/\\D/g,''),10)||0,nb=parseInt(String(b.n).replace(/\\D/g,''),10)||0;
+  return na-nb;
+ }).map(x=>{
+  const n=String(x.n).replace(/^0+/,'')||String(x.n);
+  const matchDef=D.sched.find(m=>String(m.n)===n);
+  const result=resultFor(n);
+  const winner=result?.w||'',loser=result?.l||'';
+  const teamA=(S['m'+n]?.a||x.a||'').trim(),teamB=(S['m'+n]?.b||x.b||'').trim();
+  const teamClass=name=>winner&&name===winner?'winner':loser&&name===loser?'loser':'';
+  const games=matchDef&&Array.isArray(matchDef.g)?matchDef.g:[];
+  const gameMarkup=games.length?'<div class="schedule-match-games">'+games.map((g,i)=>'<span>'+ (i+1)+'. '+esc(g)+'</span>').join('')+'</div>':'';
+  const winMarkup=winner?'<div class="schedule-match-winner">'+esc(winner)+' 🏆</div>':'';
+  const round=matchDef?.r||'دور البطولة';
+  return '<article class="schedule-match-card" id="schedule-match-'+esc(n)+'">'+
+   '<div class="schedule-match-top"><span>ماتش '+esc(x.n)+'</span><span>'+esc(round)+'</span></div>'+
+   '<div class="schedule-match-meta"><span>🏢 مكتب '+esc(x.office||'—')+'</span><span>🕒 '+esc(x.time||'—')+'</span></div>'+
+   '<div class="schedule-match-teams"><bdi class="'+teamClass(teamA)+'">'+esc(teamA)+'</bdi><span class="vs">vs</span><bdi class="'+teamClass(teamB)+'">'+esc(teamB)+'</bdi></div>'+
+   winMarkup+gameMarkup+'</article>';
  }).join('');
- return '<h1>🏆 MATCH SCHEDULE – HELWAN NATIONAL UNIVERSITY</h1><p style="color:var(--mute)">الجدول الرسمي للمباريات · 9 و10 ديسمبر</p>'+dayTables+'<h2>🏆 نتائج البطولة من أول ماتش حتى الآن</h2>'+standing()+'<h2>📌 معلومات عامة</h2><div class="grid"><div class="card"><h3>11 مباراة</h3><p>إجمالي المباريات</p></div><div class="card"><h3>3 مكاتب</h3><p>أماكن إقامة المباريات</p></div><div class="card"><h3>30 دقيقة</h3><p>مدة كل مباراة</p></div><div class="card"><h3>2:00 – 3:00 PM</h3><p>موعد المباريات</p></div></div>'+scheduleManager();
+ const paths=item?(Array.isArray(item.image_paths)&&item.image_paths.length?item.image_paths:(item.image_path?[item.image_path]:[])):[];
+ const pics=paths.map(path=>{const u=sb.storage.from(SCHEDULE_BUCKET).getPublicUrl(path).data.publicUrl;return '<img src="'+esc(u)+'" alt="صورة جدول المباريات" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin:10px 0">'}).join('');
+ const title=item?.title||'جدول المباريات';
+ const updated=item?.created_at?'<p style="color:var(--mute)">آخر تحديث: '+new Date(item.created_at).toLocaleDateString('ar-EG')+'</p>':'';
+ return '<h1>🏆 '+esc(title)+'</h1>'+updated+
+  '<h2>🏆 مباريات البطولة ونتائجها من أول ماتش حتى الآن</h2>'+
+  '<div class="schedule-match-list">'+(cards||'<div class="note">لم تتم إضافة مباريات حتى الآن.</div>')+'</div>'+
+  (item?.text&&!item.matches?.length?'<div class="card" style="white-space:pre-wrap">'+esc(item.text)+'</div>':'')+
+  (pics?'<h2>📸 صور الجداول المرفوعة</h2>'+pics:'')+scheduleManager();
 }
 function match(n){
  const m=D.sched.find(x=>x.n==n);if(!m)return home();
