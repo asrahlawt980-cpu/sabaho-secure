@@ -793,7 +793,7 @@ function schedule(){
   const pics=paths.map(path=>{const u=sb.storage.from(SCHEDULE_BUCKET).getPublicUrl(path).data.publicUrl;return '<img src="'+esc(u)+'" alt="صورة جدول المباريات" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin:10px 0">'}).join('');
   const textOnly=!matches.length&&item.text?'<div class="card" style="white-space:pre-wrap;line-height:1.9">'+esc(item.text)+'</div>':'';
   return '<h1>🏆 '+esc(item.title||'جدول المباريات')+'</h1><p style="color:var(--mute)">آخر تحديث: '+new Date(item.created_at).toLocaleDateString('ar-EG')+'</p>'+
-   (tables?'<div class="schedule-poster">'+tables+'</div>':'')+textOnly+(pics?'<h2>📸 صور الجدول</h2>'+pics:'')+
+   (tables?'<div class="schedule-poster">'+tables+'</div>':'')+'<h2>🏆 نتائج البطولة من أول ماتش حتى الآن</h2>'+standing()+textOnly+(pics?'<h2>📸 صور الجدول</h2>'+pics:'')+
    scheduleManager();
  }
  const days=[...new Set(HELWAN_SCHEDULE.map(x=>x.day))];
@@ -801,7 +801,7 @@ function schedule(){
   const rows=HELWAN_SCHEDULE.filter(x=>x.day===day).map(x=>'<tr><td><bdi>MATCH '+x.n+'</bdi></td><td>'+esc('Office '+x.office)+'</td><td>'+esc(x.time)+'</td><td><bdi>'+esc(x.a)+'</bdi></td><td><bdi>'+esc(x.b)+'</bdi></td></tr>').join('');
   return '<h2>📅 '+esc(day)+'</h2><div class="wrap"><table><thead><tr><th>الماتش</th><th>المكتب</th><th>الوقت</th><th>الفريق الأول</th><th>الفريق الثاني</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
  }).join('');
- return '<h1>🏆 MATCH SCHEDULE – HELWAN NATIONAL UNIVERSITY</h1><p style="color:var(--mute)">الجدول الرسمي للمباريات · 9 و10 ديسمبر</p>'+dayTables+'<h2>📌 معلومات عامة</h2><div class="grid"><div class="card"><h3>11 مباراة</h3><p>إجمالي المباريات</p></div><div class="card"><h3>3 مكاتب</h3><p>أماكن إقامة المباريات</p></div><div class="card"><h3>30 دقيقة</h3><p>مدة كل مباراة</p></div><div class="card"><h3>2:00 – 3:00 PM</h3><p>موعد المباريات</p></div></div>'+scheduleManager();
+ return '<h1>🏆 MATCH SCHEDULE – HELWAN NATIONAL UNIVERSITY</h1><p style="color:var(--mute)">الجدول الرسمي للمباريات · 9 و10 ديسمبر</p>'+dayTables+'<h2>🏆 نتائج البطولة من أول ماتش حتى الآن</h2>'+standing()+'<h2>📌 معلومات عامة</h2><div class="grid"><div class="card"><h3>11 مباراة</h3><p>إجمالي المباريات</p></div><div class="card"><h3>3 مكاتب</h3><p>أماكن إقامة المباريات</p></div><div class="card"><h3>30 دقيقة</h3><p>مدة كل مباراة</p></div><div class="card"><h3>2:00 – 3:00 PM</h3><p>موعد المباريات</p></div></div>'+scheduleManager();
 }
 function match(n){
  const m=D.sched.find(x=>x.n==n);if(!m)return home();
