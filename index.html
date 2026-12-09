@@ -751,8 +751,8 @@ function scheduleManager(){
  '<label style="display:block;margin:10px 0 5px">عنوان الجدول</label><input id="scheduleTitle" type="text" placeholder="مثال: جدول دور الـ32" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit">'+
  '<label style="display:block;margin:10px 0 5px">صور الجدول (تقدر تختار أكتر من صورة)</label><input id="scheduleImage" type="file" accept="image/*" multiple style="max-width:100%">'+
  '<label style="display:block;margin:10px 0 5px">بيانات المباريات — كل مباراة في سطر</label><textarea id="scheduleText" rows="6" placeholder="اليوم | المكتب | رقم المباراة | الوقت | الفريق الأول | الفريق الثاني&#10;الأربعاء 9 ديسمبر | 1 | 01 | 2:00 - 2:30 | الفريق أ | الفريق ب&#10;الأربعاء 9 ديسمبر | 2 | 02 | 2:30 - 3:00 | الفريق ج | الفريق د" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit"></textarea>'+
- '<p style="color:var(--mute);font-size:12px;margin:5px 0">افصل بين البيانات بعلامة | بالترتيب الموضح. الصور هتظهر في معرض، والبيانات هتتحول لجدول منسق تلقائيًا.</p>'+
- '<button class="auth-primary" id="schedulePublish" type="button" style="margin-top:12px">نشر الجدول الجديد واستبدال الحالي</button><div id="scheduleAdminMsg" style="margin-top:8px;color:var(--mute);font-size:13px"></div>'+
+ '<p style="color:var(--mute);font-size:12px;margin:5px 0">افصل بين البيانات بعلامة | بالترتيب الموضح. الصور هتظهر في معرض. تقدر تستخرج النص منها، راجعه وحوّله لأسطر مفصولة بعلامة | قبل النشر.</p>'+
+ '<button class="auth-secondary" id="scheduleOcr" type="button" style="margin-top:12px">🔎 استخراج النص من الصور</button> <button class="auth-primary" id="schedulePublish" type="button" style="margin-top:12px">إضافة الجدول الجديد مع الاحتفاظ بالقديم</button><div id="scheduleOcrMsg" style="margin-top:7px;color:var(--mute);font-size:13px"></div><div id="scheduleAdminMsg" style="margin-top:8px;color:var(--mute);font-size:13px"></div>'+
  '<h3 style="margin-top:18px">أرشيف الجداول السابقة</h3><div id="scheduleArchiveList">'+(old.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:9px;margin:7px 0;flex-wrap:wrap"><span>'+esc(x.title||'جدول بدون عنوان')+' — '+new Date(x.created_at).toLocaleDateString('ar-EG')+'</span><button class="auth-secondary" type="button" data-schedule-restore="'+esc(x.id)+'">استرجاع ونشر</button></div>').join('')||'<p style="color:var(--mute)">لا توجد جداول سابقة في الأرشيف.</p>')+'</div></section>';
 }
 async function saveScheduleArchive(){
@@ -794,6 +794,28 @@ async function publishSchedule(){
  }catch(e){console.error('Publish schedule error:',e);msg.textContent='تعذر النشر: '+(e.message||'تحقق من إعدادات التخزين والصلاحيات.')}
  finally{btn.disabled=false}
 }
+async function extractScheduleImageText(){
+ const files=[...(document.getElementById('scheduleImage')?.files||[])],msg=document.getElementById('scheduleOcrMsg'),btn=document.getElementById('scheduleOcr');
+ if(!files.length){if(msg)msg.textContent='اختار صورة الجدول الأول.';return}
+ if(btn){btn.disabled=true;btn.textContent='جاري قراءة الصور…'}
+ if(msg)msg.textContent='جاري استخراج النص. راجع النتيجة يدويًا لأن قراءة الصور قد تخطئ في الأسماء والأرقام.';
+ try{
+  if(!window.Tesseract){
+   await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('تعذر تحميل أداة قراءة الصور'));document.head.appendChild(sc)});
+  }
+  const output=[];
+  for(let i=0;i<files.length;i++){
+   if(msg)msg.textContent='قراءة الصورة '+(i+1)+' من '+files.length+'…';
+   const result=await Tesseract.recognize(files[i],'eng+ara');
+   output.push('--- صورة '+(i+1)+' ---\\n'+(result.data?.text||''));
+  }
+  const area=document.getElementById('scheduleText');
+  area.value=(area.value.trim()?area.value.trim()+'\\n\\n':'')+output.join('\\n\\n');
+  if(msg)msg.textContent='تم استخراج النص ووضعه في خانة البيانات. راجع أسماء الفرق وأرقام المباريات، ثم رتّب كل مباراة بهذا الشكل: اليوم | المكتب | رقم المباراة | الوقت | الفريق الأول | الفريق الثاني.';
+ }catch(e){console.error('Schedule OCR error:',e);if(msg)msg.textContent='تعذر استخراج النص: '+(e.message||'خطأ غير معروف')}
+ finally{if(btn){btn.disabled=false;btn.textContent='🔎 استخراج النص من الصور'}}
+}
+document.getElementById('scheduleOcr')?.addEventListener('click',extractScheduleImageText);
 async function restoreSchedule(id){
  if(!authUser||authProfile?.role!=='owner'||!authProfile?.active){authMessage('استرجاع الجداول متاح للمالك فقط.');return}
  const previous=scheduleArchive.active_id;scheduleArchive.active_id=id;
@@ -801,7 +823,7 @@ async function restoreSchedule(id){
 }
 function schedule(){
  const item=activeSchedule();
- const sourceMatches=item&&Array.isArray(item.matches)&&item.matches.length?item.matches:HELWAN_SCHEDULE;
+ const sourceMatches=item?(Array.isArray(item.matches)?item.matches:[]):HELWAN_SCHEDULE;
  const cards=sourceMatches.slice().sort((a,b)=>{
   const na=parseInt(String(a.n).replace(/\\D/g,''),10)||0,nb=parseInt(String(b.n).replace(/\\D/g,''),10)||0;
   return na-nb;
