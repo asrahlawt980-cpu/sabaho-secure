@@ -751,8 +751,8 @@ function scheduleManager(){
  const old=scheduleArchive.items.filter(x=>x.id!==scheduleArchive.active_id).slice().reverse();
  return '<section class="card" style="margin:16px 0"><h2>🗓️ إدارة جدول المباريات (للمالك فقط)</h2>'+
  '<label style="display:block;margin:10px 0 5px">عنوان الجدول</label><input id="scheduleTitle" type="text" placeholder="مثال: جدول دور الـ32" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit">'+
- '<label style="display:block;margin:10px 0 5px">بيانات المباريات — كل مباراة في سطر</label><textarea id="scheduleText" rows="6" placeholder="اليوم | المكتب | رقم المباراة | الوقت | الفريق الأول | الفريق الثاني" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit"></textarea>'+
- '<p style="color:var(--mute);font-size:12px;margin:5px 0">لا يوجد رفع صور هنا. لإضافة جدول جديد، أرسل البيانات نصيًا وسيتم ضمها للمباريات الحالية دون حذفها.</p>'+
+ '<label style="display:block;margin:10px 0 5px">بيانات المباريات — كل مباراة في سطر</label><textarea id="scheduleText" rows="6" placeholder="اكتب الفريقين فقط في كل سطر، مثل: No Coffee No Code ضد El Osta Abdo El Balf" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit"></textarea>'+
+ '<p style="color:var(--mute);font-size:12px;margin:5px 0">اكتب اسم الفريق الأول ثم «ضد» ثم اسم الفريق الثاني، وكل مباراة في سطر. رقم المباراة يتحدد تلقائيًا، ويمكنك أيضًا استخدام صيغة البيانات الكاملة القديمة.</p>'+
  '<button class="auth-primary" id="schedulePublish" type="button" style="margin-top:12px">إضافة المباريات مع الاحتفاظ بالقديم</button><div id="scheduleAdminMsg" style="margin-top:8px;color:var(--mute);font-size:13px"></div>'+
  '<h3 style="margin-top:18px">أرشيف الجداول السابقة</h3><div id="scheduleArchiveList">'+(old.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:9px;margin:7px 0;flex-wrap:wrap"><span>'+esc(x.title||'جدول بدون عنوان')+' — '+new Date(x.created_at).toLocaleDateString('ar-EG')+'</span><button class="auth-secondary" type="button" data-schedule-restore="'+esc(x.id)+'">استرجاع ونشر</button></div>').join('')||'<p style="color:var(--mute)">لا توجد جداول سابقة في الأرشيف.</p>')+'</div></section>';
 }
@@ -771,12 +771,18 @@ async function publishSchedule(){
  btn.disabled=true;msg.textContent='جاري إضافة المباريات…';
  try{
   const matches=[];
-  body.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
-   if(line.startsWith('#')||line.split('|').length<6)return;
+  const lines=body.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+  const activeBeforeParse=activeSchedule(),numberingMatches=activeBeforeParse&&Array.isArray(activeBeforeParse.matches)?activeBeforeParse.matches:[];
+  let nextNumber=Math.max(29,...numberingMatches.map(x=>parseInt(String(x.n).replace(/\\D/g,''),10)||0))+1;
+  lines.forEach(line=>{
+   if(line.startsWith('#'))return;
    const p=line.split('|').map(x=>x.trim());
-   if(p.length>=6&&p.slice(0,6).every(Boolean))matches.push({day:p[0],office:p[1],n:p[2],time:p[3],a:p[4],b:p[5]});
+   if(p.length>=6&&p.slice(0,6).every(Boolean)){matches.push({day:p[0],office:p[1],n:p[2],time:p[3],a:p[4],b:p[5]});return}
+   let teams=line.split(/\\s+(?:ضد|vs\\.?|v\\.?|VS)\\s+/i).map(x=>x.trim()).filter(Boolean);
+   if(teams.length!==2&&p.length===2)teams=p;
+   if(teams.length===2&&teams[0]&&teams[1])matches.push({day:'مباراة جديدة',office:'—',n:String(nextNumber++),time:'—',a:teams[0],b:teams[1]});
   });
-  if(!matches.length)throw new Error('لم أجد مباريات صحيحة. استخدم: اليوم | المكتب | رقم المباراة | الوقت | الفريق الأول | الفريق الثاني');
+  if(!matches.length)throw new Error('اكتب الفريقين بالشكل ده: الفريق الأول ضد الفريق الثاني، وكل مباراة في سطر.');
   const previous=activeSchedule(),oldMatches=previous&&Array.isArray(previous.matches)?previous.matches:[];
   const combinedMatches=[...oldMatches];
   matches.forEach(m=>{const key=String(m.n).replace(/^0+/,'')+'|'+m.day+'|'+m.a+'|'+m.b;const exists=combinedMatches.some(x=>String(x.n).replace(/^0+/,'')+'|'+x.day+'|'+x.a+'|'+x.b===key);if(!exists)combinedMatches.push(m)});
