@@ -773,7 +773,7 @@ async function publishSchedule(){
   const matches=[];
   const lines=body.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   const activeBeforeParse=activeSchedule(),numberingMatches=activeBeforeParse&&Array.isArray(activeBeforeParse.matches)?activeBeforeParse.matches:[];
-  let nextNumber=Math.max(29,...numberingMatches.map(x=>parseInt(String(x.n).replace(/\\D/g,''),10)||0))+1;
+  let nextNumber=Math.max(29,...numberingMatches.map(x=>parseInt(String(x.n).replace(/\D/g,''),10)||0))+1;
   lines.forEach(line=>{
    if(line.startsWith('#'))return;
    const p=line.split('|').map(x=>x.trim());
