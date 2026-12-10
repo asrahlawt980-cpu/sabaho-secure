@@ -771,14 +771,14 @@ async function publishSchedule(){
  btn.disabled=true;msg.textContent='جاري إضافة المباريات…';
  try{
   const matches=[];
-  const lines=body.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+  const lines=body.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   const activeBeforeParse=activeSchedule(),numberingMatches=activeBeforeParse&&Array.isArray(activeBeforeParse.matches)?activeBeforeParse.matches:[];
   let nextNumber=Math.max(29,...numberingMatches.map(x=>parseInt(String(x.n).replace(/\\D/g,''),10)||0))+1;
   lines.forEach(line=>{
    if(line.startsWith('#'))return;
    const p=line.split('|').map(x=>x.trim());
    if(p.length>=6&&p.slice(0,6).every(Boolean)){matches.push({day:p[0],office:p[1],n:p[2],time:p[3],a:p[4],b:p[5]});return}
-   let teams=line.split(/\\s+(?:ضد|vs\\.?|v\\.?|VS)\\s+/i).map(x=>x.trim()).filter(Boolean);
+   let teams=line.split(/\s+(?:ضد|vs\.?|v\.?|VS)\s+/i).map(x=>x.trim()).filter(Boolean);
    if(teams.length!==2&&p.length===2)teams=p;
    if(teams.length===2&&teams[0]&&teams[1])matches.push({day:'مباراة جديدة',office:'—',n:String(nextNumber++),time:'—',a:teams[0],b:teams[1]});
   });
@@ -787,7 +787,7 @@ async function publishSchedule(){
   const combinedMatches=[...oldMatches];
   matches.forEach(m=>{const key=String(m.n).replace(/^0+/,'')+'|'+m.day+'|'+m.a+'|'+m.b;const exists=combinedMatches.some(x=>String(x.n).replace(/^0+/,'')+'|'+x.day+'|'+x.a+'|'+x.b===key);if(!exists)combinedMatches.push(m)});
   const id=crypto.randomUUID();
-  scheduleArchive.items.push({id,title:title||'جدول محدث',text:[previous?.text,body].filter(Boolean).join('\\n\\n'),matches:combinedMatches,image_paths:[],image_path:null,created_at:new Date().toISOString()});scheduleArchive.active_id=id;
+  scheduleArchive.items.push({id,title:title||'جدول محدث',text:[previous?.text,body].filter(Boolean).join('\n\n'),matches:combinedMatches,image_paths:[],image_path:null,created_at:new Date().toISOString()});scheduleArchive.active_id=id;
   await saveScheduleArchive();msg.textContent='تمت إضافة المباريات وحفظ الجدول السابق في الأرشيف.';render();
  }catch(e){console.error('Publish schedule error:',e);msg.textContent='تعذرت الإضافة: '+(e.message||'خطأ غير معروف')}
  finally{btn.disabled=false}
