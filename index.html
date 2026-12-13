@@ -856,13 +856,25 @@ function match(n){
  <p style="color:var(--mute);font-size:14px">العمود الأول للفريق أ والتاني للفريق ب. ${canEditShared()?'النتايج بتتحفظ على السحابة وبتظهر على الأجهزة التانية.':'التغييرات على هذا الجهاز فقط؛ سجّل دخول حساب الإدارة للمزامنة.'}</p>
  <div class="chips">${n>1?`<a class="btn" href="#match-${n-1}">← السابق</a>`:''}${n<63?`<a class="btn" href="#match-${+n+1}">التالي →</a>`:''}${locked?"":'<button class="btn" data-a="rs" data-v="'+n+'">تصفير الماتش</button>'}</div>`}
 function standing(){
- const matchNumbers=new Set([...Object.keys(RES),...Object.keys(S).filter(k=>/^m\\d+$/.test(k)).map(k=>k.slice(1))]);
- const winsSet=new Set();
- matchNumbers.forEach(n=>{const r=resultFor(n);if(r?.w)winsSet.add(String(r.w).trim())});
- const wins=[...winsSet].filter(Boolean).sort((a,b)=>a.localeCompare(b));
- const tb=L=>'<div class="wrap t-w"><table><tr><th>#</th><th>الفريق الفائز</th></tr>'+L.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><bdi><b>'+esc(x)+'</b></bdi></td></tr>').join('')+'</table></div>';
- return '<h1>🏆 الفرق الفائزة</h1><p style="color:var(--mute);margin:0 0 6px">إجمالي الفرق التي حققت فوزًا واحدًا على الأقل: '+wins.length+' فريق — كل فريق يظهر مرة واحدة فقط.</p>'+
- (wins.length?tb(wins):'<div class="note">لا توجد نتائج فوز معتمدة حتى الآن.</div>');
+ const latest=new Map(),all=new Set();
+ const add=name=>{if(name)all.add(String(name).trim())};
+ Object.values(TODAY).forEach(m=>{add(m.a);add(m.b)});
+ (D.sched||[]).forEach(m=>{add(m.a);add(m.b)});
+ Object.values(RES).forEach(r=>{add(r.w);add(r.l)});
+ Object.keys(S).filter(k=>/^m\d+$/.test(k)).forEach(k=>{add(S[k]?.a);add(S[k]?.b)});
+ const ids=new Set([...Object.keys(RES),...Object.keys(S).filter(k=>/^m\d+$/.test(k)).map(k=>k.slice(1))]);
+ [...ids].sort((a,b)=>Number(a)-Number(b)).forEach(n=>{
+  const r=resultFor(n);if(!r?.w||!r?.l)return;
+  latest.set(String(r.w).trim(),'win');latest.set(String(r.l).trim(),'lose');
+ });
+ const advancing=[...latest].filter(x=>x[1]==='win').map(x=>x[0]).sort((a,b)=>a.localeCompare(b));
+ const eliminated=[...latest].filter(x=>x[1]==='lose').map(x=>x[0]).sort((a,b)=>a.localeCompare(b));
+ const notPlayed=[...all].filter(x=>!latest.has(x)).sort((a,b)=>a.localeCompare(b));
+ const tb=(L,c,label)=>'<div class="wrap t-'+c+'"><table><tr><th>#</th><th>'+label+'</th></tr>'+L.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><bdi><b>'+esc(x)+'</b></bdi></td></tr>').join('')+'</table></div>';
+ return '<h1>🏆 تصفية البطولة</h1><p style="color:var(--mute);margin:0 0 12px">حالة كل فريق حسب آخر نتيجة لعبها فقط؛ لو كسب يكمل، ولو خسر يخرج من التصفيات.</p>'+
+ '<h2>✅ مكملين معانا ('+advancing.length+')</h2>'+(advancing.length?tb(advancing,'w','الفريق المتأهل'): '<div class="note">لا يوجد فرق متأهلة حتى الآن.</div>')+
+ '<h2>❌ خرجوا من التصفيات ('+eliminated.length+')</h2>'+(eliminated.length?tb(eliminated,'l','الفريق'): '<div class="note">لا توجد فرق خرجت حتى الآن.</div>')+
+ '<h2>⏳ لسه ملعبوش ('+notPlayed.length+')</h2>'+(notPlayed.length?tb(notPlayed,'u','الفريق'): '<div class="note">كل الفرق لعبت.</div>');
 }
 function ownerStatsMarkup(){
  if(!authUser||authProfile?.role!=='owner'||!authProfile?.active)return '<div class="note">الإحصائيات متاحة للمالك فقط.</div>';
