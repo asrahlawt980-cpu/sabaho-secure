@@ -856,8 +856,9 @@ function match(n){
  <p style="color:var(--mute);font-size:14px">العمود الأول للفريق أ والتاني للفريق ب. ${canEditShared()?'النتايج بتتحفظ على السحابة وبتظهر على الأجهزة التانية.':'التغييرات على هذا الجهاز فقط؛ سجّل دخول حساب الإدارة للمزامنة.'}</p>
  <div class="chips">${n>1?`<a class="btn" href="#match-${n-1}">← السابق</a>`:''}${n<63?`<a class="btn" href="#match-${+n+1}">التالي →</a>`:''}${locked?"":'<button class="btn" data-a="rs" data-v="'+n+'">تصفير الماتش</button>'}</div>`}
 function standing(){
- const latest=new Map(),all=new Set();
- const add=name=>{if(name)all.add(String(name).trim())};
+ const norm=name=>String(name||'').trim().toLocaleLowerCase().replace(/\s+/g,' ');
+ const names=new Map(),latest=new Map();
+ const add=name=>{const raw=String(name||'').trim(),key=norm(raw);if(key&&!names.has(key))names.set(key,raw)};
  Object.values(TODAY).forEach(m=>{add(m.a);add(m.b)});
  (D.sched||[]).forEach(m=>{add(m.a);add(m.b)});
  Object.values(RES).forEach(r=>{add(r.w);add(r.l)});
@@ -865,11 +866,14 @@ function standing(){
  const ids=new Set([...Object.keys(RES),...Object.keys(S).filter(k=>/^m\d+$/.test(k)).map(k=>k.slice(1))]);
  [...ids].sort((a,b)=>Number(a)-Number(b)).forEach(n=>{
   const r=resultFor(n);if(!r?.w||!r?.l)return;
-  latest.set(String(r.w).trim(),'win');latest.set(String(r.l).trim(),'lose');
+  const wk=norm(r.w),lk=norm(r.l);if(!wk||!lk)return;
+  if(!names.has(wk))names.set(wk,String(r.w).trim());
+  if(!names.has(lk))names.set(lk,String(r.l).trim());
+  latest.set(wk,'win');latest.set(lk,'lose');
  });
- const advancing=[...latest].filter(x=>x[1]==='win').map(x=>x[0]).sort((a,b)=>a.localeCompare(b));
- const eliminated=[...latest].filter(x=>x[1]==='lose').map(x=>x[0]).sort((a,b)=>a.localeCompare(b));
- const notPlayed=[...all].filter(x=>!latest.has(x)).sort((a,b)=>a.localeCompare(b));
+ const advancing=[...latest].filter(x=>x[1]==='win').map(x=>names.get(x[0])).sort((a,b)=>a.localeCompare(b));
+ const eliminated=[...latest].filter(x=>x[1]==='lose').map(x=>names.get(x[0])).sort((a,b)=>a.localeCompare(b));
+ const notPlayed=[...names].filter(x=>!latest.has(x[0])).map(x=>x[1]).sort((a,b)=>a.localeCompare(b));
  const tb=(L,c,label)=>'<div class="wrap t-'+c+'"><table><tr><th>#</th><th>'+label+'</th></tr>'+L.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><bdi><b>'+esc(x)+'</b></bdi></td></tr>').join('')+'</table></div>';
  return '<h1>🏆 تصفية البطولة</h1><p style="color:var(--mute);margin:0 0 12px">حالة كل فريق حسب آخر نتيجة لعبها فقط؛ لو كسب يكمل، ولو خسر يخرج من التصفيات.</p>'+
  '<h2>✅ مكملين معانا ('+advancing.length+')</h2>'+(advancing.length?tb(advancing,'w','الفريق المتأهل'): '<div class="note">لا يوجد فرق متأهلة حتى الآن.</div>')+
