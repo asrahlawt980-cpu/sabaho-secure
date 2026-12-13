@@ -829,9 +829,11 @@ function schedule(){
  {day:'الخميس 10 ديسمبر',office:2,n:'27',time:'2:30 – 3:00 م',a:'El Sekretah',b:'El Matador'},
  {day:'الخميس 10 ديسمبر',office:3,n:'28',time:'2:00 – 2:30 م',a:'AI',b:'El Harifa'},
  {day:'مباراة جديدة',office:'—',n:'29',time:'—',a:'No Coffee No Code',b:'El Osta Abdo El Balf'},
-
+ {day:'الاثنين 14 ديسمبر',office:1,n:'30',time:'2:00 – 2:30 م',a:'Blaugrana Engineering',b:'Leo Pepsi'},
+ {day:'الاثنين 14 ديسمبر',office:2,n:'31',time:'2:00 – 2:30 م',a:'El Dakhlawya',b:'Panchester United'},
+ {day:'الاثنين 14 ديسمبر',office:3,n:'32',time:'2:00 – 2:30 م',a:'Salamanca',b:'El Fedayeeyen'},
  ];
- const archivedExtra=item&&Array.isArray(item.matches)?item.matches.filter(m=>(parseInt(String(m.n).replace(/\D/g,''),10)||0)>28):[];
+ const archivedExtra=item&&Array.isArray(item.matches)?item.matches.filter(m=>(parseInt(String(m.n).replace(/\D/g,''),10)||0)>32):[];
  const sourceMatches=[...base,...extra,...archivedExtra];
  const cards=sourceMatches.slice().sort((a,b)=>{
   const na=parseInt(String(a.n).replace(/\\D/g,''),10)||0,nb=parseInt(String(b.n).replace(/\\D/g,''),10)||0;
