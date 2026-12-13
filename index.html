@@ -856,24 +856,13 @@ function match(n){
  <p style="color:var(--mute);font-size:14px">العمود الأول للفريق أ والتاني للفريق ب. ${canEditShared()?'النتايج بتتحفظ على السحابة وبتظهر على الأجهزة التانية.':'التغييرات على هذا الجهاز فقط؛ سجّل دخول حساب الإدارة للمزامنة.'}</p>
  <div class="chips">${n>1?`<a class="btn" href="#match-${n-1}">← السابق</a>`:''}${n<63?`<a class="btn" href="#match-${+n+1}">التالي →</a>`:''}${locked?"":'<button class="btn" data-a="rs" data-v="'+n+'">تصفير الماتش</button>'}</div>`}
 function standing(){
- const wins=WIN.map(x=>x.n),loses=LOSE.map(x=>x.n);
- Object.keys(S).filter(k=>/^m\d+$/.test(k)&&S[k]?.result).forEach(k=>{
-  const r=S[k].result;[r.w,r.l].filter(Boolean).forEach(name=>{const i=wins.indexOf(name);if(i>=0)wins.splice(i,1);const j=loses.indexOf(name);if(j>=0)loses.splice(j,1)});
-  if(r.w&&!wins.includes(r.w))wins.push(r.w);if(r.l&&!loses.includes(r.l))loses.push(r.l);
- });
- const all=new Set([...WIN,...LOSE].map(x=>x.n));
- Object.values(TODAY).forEach(x=>[x.a,x.b].forEach(n=>n&&all.add(n)));
- Object.keys(S).filter(k=>/^m\d+$/.test(k)).forEach(k=>[S[k]?.a,S[k]?.b].forEach(n=>n&&all.add(n)));
- const played=new Set([...WIN,...LOSE].map(x=>x.n));
- Object.values(RES).forEach(r=>[r.w,r.l].forEach(n=>n&&played.add(n)));
- Object.keys(S).filter(k=>/^m\d+$/.test(k)&&S[k]?.result).forEach(k=>[S[k].result.w,S[k].result.l].forEach(n=>n&&played.add(n)));
- const unplayed=[...all].filter(n=>!played.has(n)).sort((a,b)=>a.localeCompare(b));
- const tb=(L,c)=>'<div class="wrap t-'+c+'"><table><tr><th>#</th><th>الفريق</th></tr>'+L.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><bdi><b>'+esc(x)+'</b></bdi></td></tr>').join('')+'</table></div>';
- return '<h1>التصنيف</h1><p style="color:var(--mute);margin:0 0 6px">'+wins.length+' فايز · '+loses.length+' خسران · '+unplayed.length+' لم يلعبوا</p>'+
- '<h2>✅ الفايزين ('+wins.length+')</h2>'+tb(wins,'w')+
- '<h2>❌ الخاسرين ('+loses.length+')</h2>'+tb(loses,'l')+
- '<h2>⏳ الفرق التي لم تلعب ('+unplayed.length+')</h2>'+(unplayed.length?tb(unplayed,'u'):'<div class="note">كل الفرق المسجلة لعبت بالفعل.</div>')+
- '<div class="note">القائمة دي بتجمع الفرق الموجودة في جدول البطولة أو التصنيف، واللي لسه مفيش لها مباراة معتمدة.</div>';
+ const matchNumbers=new Set([...Object.keys(RES),...Object.keys(S).filter(k=>/^m\\d+$/.test(k)).map(k=>k.slice(1))]);
+ const winsSet=new Set();
+ matchNumbers.forEach(n=>{const r=resultFor(n);if(r?.w)winsSet.add(String(r.w).trim())});
+ const wins=[...winsSet].filter(Boolean).sort((a,b)=>a.localeCompare(b));
+ const tb=L=>'<div class="wrap t-w"><table><tr><th>#</th><th>الفريق الفائز</th></tr>'+L.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><bdi><b>'+esc(x)+'</b></bdi></td></tr>').join('')+'</table></div>';
+ return '<h1>🏆 الفرق الفائزة</h1><p style="color:var(--mute);margin:0 0 6px">إجمالي الفرق التي حققت فوزًا واحدًا على الأقل: '+wins.length+' فريق — كل فريق يظهر مرة واحدة فقط.</p>'+
+ (wins.length?tb(wins):'<div class="note">لا توجد نتائج فوز معتمدة حتى الآن.</div>');
 }
 function ownerStatsMarkup(){
  if(!authUser||authProfile?.role!=='owner'||!authProfile?.active)return '<div class="note">الإحصائيات متاحة للمالك فقط.</div>';
