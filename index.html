@@ -254,7 +254,7 @@ const RES={
 25:{w:'El Fedayeeyen',l:'Code Blue',approved_at:'2026-12-10T23:00:00+02:00',note:'فوز لعدم الحضور'},
 26:{w:'AI',l:'El Harifa',approved_at:'2026-12-10T23:00:00+02:00'},
 27:{w:'El Sekretah',l:'El Matador',approved_at:'2026-12-10T23:00:00+02:00'},
-28:{w:'El Osta Abdo El Balf',l:'London Derby',approved_at:'2026-12-10T23:00:00+02:00'}};
+28:{w:'El Osta Abdo El Balf',l:'',approved_at:'2026-12-10T23:00:00+02:00',note:'فوز مؤكد دون تحديد المنافس'}};
 /* قوائم التصنيف: الفايزين والخاسرين لوحدهم، من غير ربط بماتش. w اسم، s سكور اختياري */
 const WIN=[{n:'Blue Grana Engineering'},{n:'No Coffee No Code'},{n:'White Knight'},{n:'Salamanca'},{n:'Painchester United'},{n:'El Sekretah'},{n:'Kasem Basha'},{n:'AI'},{n:'Code Blue'},{n:'El Osta Abdo El Balf'},{n:'Catalonia FC'},{n:'London Derby'},{n:'El Matador'},{n:'Team El Mazrita'},{n:'El Harifa'},{n:'Free Palestine'}];
 const LOSE=[{n:'Bebo w Bashir'},{n:'El Sharqeya Enppi'},{n:'El Tag w El Madfa3'},{n:'El Habida'},{n:'The Playmakers'},{n:'Blue Grana'},{n:'Sayma'},{n:'Arza3'},{n:'Two Bros'},{n:'Hbout Manchester'},{n:'Ferqet 74'},{n:'Yaap Stam fel Tamam'},{n:'Lukaku'},{n:'Bournemouth FC'},{n:'3ala Allah In Shaa Allah'}];
@@ -879,11 +879,11 @@ function standing(){
  Object.keys(S).filter(k=>/^m\d+$/.test(k)).forEach(k=>{add(S[k]?.a);add(S[k]?.b)});
  const ids=new Set([...Object.keys(RES),...Object.keys(S).filter(k=>/^m\d+$/.test(k)).map(k=>k.slice(1))]);
  [...ids].sort((a,b)=>Number(a)-Number(b)).forEach(n=>{
-  const r=resultFor(n);if(!r?.w||!r?.l)return;
-  const wk=norm(r.w),lk=norm(r.l);if(!wk||!lk)return;
+  const r=resultFor(n);if(!r?.w)return;
+  const wk=norm(r.w),lk=norm(r.l);if(!wk)return;
   if(!names.has(wk))add(r.w);
-  if(!names.has(lk))add(r.l);
-  latest.set(wk,'win');latest.set(lk,'lose');
+  latest.set(wk,'win');
+  if(lk){if(!names.has(lk))add(r.l);latest.set(lk,'lose');}
  });
  const advancing=[...latest].filter(x=>x[1]==='win').map(x=>names.get(x[0])).sort((a,b)=>a.localeCompare(b));
  const eliminated=[...latest].filter(x=>x[1]==='lose').map(x=>names.get(x[0])).sort((a,b)=>a.localeCompare(b));
