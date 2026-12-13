@@ -839,7 +839,7 @@ function schedule(){
   const na=parseInt(String(a.n).replace(/\\D/g,''),10)||0,nb=parseInt(String(b.n).replace(/\\D/g,''),10)||0;
   return na-nb;
  }).map(x=>{
-  const n=String(x.n).replace(/^0+/,'')||String(x.n),matchDef=D.sched.find(m=>String(m.n)===n),result=resultFor(n);
+  const n=String(x.n).replace(/^0+/,'')||String(x.n),matchDef=D.sched.find(m=>String(m.n)===n),rawResult=resultFor(n),result=rawResult?.note==='إضافة للتصنيف بناءً على توجيه المالك'?null:rawResult;
   const winner=result?.w||'',loser=result?.l||'',teamA=(n==='20'?'Coventry':(S['m'+n]?.a||x.a||'')).trim(),teamB=(S['m'+n]?.b||x.b||'').trim();
   const teamClass=name=>winner&&name===winner?'winner':loser&&name===loser?'loser':'';
   const games=matchDef&&Array.isArray(matchDef.g)?matchDef.g:[];
