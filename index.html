@@ -859,7 +859,7 @@ function standing(){
  const norm=name=>{
   const v=String(name||'').trim().toLocaleLowerCase().replace(/\s+/g,' ');
   if(/^(blaugrana|blue grana)\s*engineering$/.test(v))return 'blue grana engineering';
-  if(v.includes('fedaye'))return 'el fedayeeyen';
+  if(/^el fed/.test(v))return 'el fedayeeyen';
   if(/^(painchester|panchester) united$/.test(v))return 'painchester united';
   return v;
  };
