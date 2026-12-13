@@ -856,9 +856,18 @@ function match(n){
  <p style="color:var(--mute);font-size:14px">العمود الأول للفريق أ والتاني للفريق ب. ${canEditShared()?'النتايج بتتحفظ على السحابة وبتظهر على الأجهزة التانية.':'التغييرات على هذا الجهاز فقط؛ سجّل دخول حساب الإدارة للمزامنة.'}</p>
  <div class="chips">${n>1?`<a class="btn" href="#match-${n-1}">← السابق</a>`:''}${n<63?`<a class="btn" href="#match-${+n+1}">التالي →</a>`:''}${locked?"":'<button class="btn" data-a="rs" data-v="'+n+'">تصفير الماتش</button>'}</div>`}
 function standing(){
- const norm=name=>String(name||'').trim().toLocaleLowerCase().replace(/\s+/g,' ');
+ const norm=name=>{
+  const v=String(name||'').trim().toLocaleLowerCase().replace(/\s+/g,' ');
+  if(/^(blaugrana|blue grana)\s*engineering$/.test(v))return 'blue grana engineering';
+  if(v.includes('fedaye'))return 'el fedayeeyen';
+  if(/^(painchester|panchester) united$/.test(v))return 'painchester united';
+  return v;
+ };
  const names=new Map(),latest=new Map();
- const add=name=>{const raw=String(name||'').trim(),key=norm(raw);if(key&&!names.has(key))names.set(key,raw)};
+ const add=name=>{const raw=String(name||'').trim(),key=norm(raw);if(!key)return;
+  const canonical=key==='blue grana engineering'?'Blue Grana Engineering':key==='el fedayeeyen'?'El Fedayeeyen':key==='painchester united'?'Painchester United':raw;
+  if(!names.has(key))names.set(key,canonical);
+ };
  Object.values(TODAY).forEach(m=>{add(m.a);add(m.b)});
  (D.sched||[]).forEach(m=>{add(m.a);add(m.b)});
  Object.values(RES).forEach(r=>{add(r.w);add(r.l)});
@@ -867,8 +876,8 @@ function standing(){
  [...ids].sort((a,b)=>Number(a)-Number(b)).forEach(n=>{
   const r=resultFor(n);if(!r?.w||!r?.l)return;
   const wk=norm(r.w),lk=norm(r.l);if(!wk||!lk)return;
-  if(!names.has(wk))names.set(wk,String(r.w).trim());
-  if(!names.has(lk))names.set(lk,String(r.l).trim());
+  if(!names.has(wk))add(r.w);
+  if(!names.has(lk))add(r.l);
   latest.set(wk,'win');latest.set(lk,'lose');
  });
  const advancing=[...latest].filter(x=>x[1]==='win').map(x=>names.get(x[0])).sort((a,b)=>a.localeCompare(b));
