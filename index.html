@@ -211,9 +211,9 @@ const TODAY={
 9:{o:1,t:'2:00 – 2:30',a:'Code Blue',b:'Arza3'},
 10:{o:2,t:'2:00 – 2:30',a:'El Osta Abdo El Balf',b:'Two Bros'},
 11:{o:3,t:'2:00 – 2:30',a:'Catalonia FC',b:'Hbout Manchester'},
-12:{o:1,t:'2:30 – 3:00',a:'Ferqet 74',b:'London Derby'},
-13:{o:2,t:'2:30 – 3:00',a:'Yaap Stam fel Tamam',b:'El Matador'},
-14:{o:3,t:'2:30 – 3:00',a:'Lukaku',b:'Team El Mazrita'},
+12:{o:1,t:'2:00 – 2:30',a:'Blaugrana Engineering',b:'Leo Pepsi'},
+13:{o:2,t:'2:00 – 2:30',a:'El Dakhlawya',b:'Panchester United'},
+14:{o:3,t:'2:00 – 2:30',a:'Salamanca',b:'El Fedayeeyen'},
 15:{o:1,t:'3:00 – 3:30',a:'El Harifa',b:'Bournemouth FC'},
 16:{o:2,t:'3:00 – 3:30',a:'3ala Allah In Shaa Allah',b:'Free Palestine'},
 17:{o:3,t:'3:00 – 3:30',a:'Team El Shalahef',b:'El Fedaeyeen'}};
@@ -829,9 +829,7 @@ function schedule(){
  {day:'الخميس 10 ديسمبر',office:2,n:'27',time:'2:30 – 3:00 م',a:'El Sekretah',b:'El Matador'},
  {day:'الخميس 10 ديسمبر',office:3,n:'28',time:'2:00 – 2:30 م',a:'AI',b:'El Harifa'},
  {day:'مباراة جديدة',office:'—',n:'29',time:'—',a:'No Coffee No Code',b:'El Osta Abdo El Balf'},
- {day:'الاثنين 14 ديسمبر',office:1,n:'30',time:'2:00 – 2:30 م',a:'Blaugrana Engineering',b:'Leo Pepsi'},
- {day:'الاثنين 14 ديسمبر',office:2,n:'31',time:'2:00 – 2:30 م',a:'El Dakhlawya',b:'Panchester United'},
- {day:'الاثنين 14 ديسمبر',office:3,n:'32',time:'2:00 – 2:30 م',a:'Salamanca',b:'El Fedayeeyen'}
+
  ];
  const archivedExtra=item&&Array.isArray(item.matches)?item.matches.filter(m=>(parseInt(String(m.n).replace(/\D/g,''),10)||0)>28):[];
  const sourceMatches=[...base,...extra,...archivedExtra];
@@ -854,7 +852,7 @@ function schedule(){
 }
 function match(n){
  const scheduleEntry=(activeSchedule()?.matches||[]).find(x=>String(x.n).replace(/^0+/,'')===String(n))||null;
- const extraEntry=({18:{day:'الأربعاء 9 ديسمبر',office:1,time:'2:00 – 2:30 م',a:'Team El Mazarita',b:'Blaugrana Engineering'},19:{day:'الأربعاء 9 ديسمبر',office:1,time:'2:30 – 3:00 م',a:'El Dakhlawya',b:'Leo Pepsi'},20:{day:'الأربعاء 9 ديسمبر',office:2,time:'2:00 – 2:30 م',a:'Catalonia FC',b:'Kasem Basha'},21:{day:'الأربعاء 9 ديسمبر',office:2,time:'2:30 – 3:00 م',a:'Panchester United',b:'Short w Fanela w Balto'},22:{day:'الأربعاء 9 ديسمبر',office:3,time:'2:00 – 2:30 م',a:'Free Palestine',b:'No Coffee No Code'},23:{day:'الأربعاء 9 ديسمبر',office:3,time:'2:30 – 3:00 م',a:'El Shams',b:'Chappie Hacker Lappy'},24:{day:'الخميس 10 ديسمبر',office:1,time:'2:00 – 2:30 م',a:'White Knight',b:'Salamanca'},25:{day:'الخميس 10 ديسمبر',office:1,time:'2:30 – 3:00 م',a:'El Osta Abdo El Balft',b:'London Derby'},26:{day:'الخميس 10 ديسمبر',office:2,time:'2:00 – 2:30 م',a:'Code Blue',b:'El Fedayeeyen'},27:{day:'الخميس 10 ديسمبر',office:2,time:'2:30 – 3:00 م',a:'El Sekretah',b:'El Matador'},28:{day:'الخميس 10 ديسمبر',office:3,time:'2:00 – 2:30 م',a:'AI',b:'El Harifa'},29:{day:'مباراة جديدة',office:'—',time:'—',a:'No Coffee No Code',b:'El Osta Abdo El Balf'},30:{day:'الاثنين 14 ديسمبر',office:1,time:'2:00 – 2:30 م',a:'Blaugrana Engineering',b:'Leo Pepsi'},31:{day:'الاثنين 14 ديسمبر',office:2,time:'2:00 – 2:30 م',a:'El Dakhlawya',b:'Panchester United'},32:{day:'الاثنين 14 ديسمبر',office:3,time:'2:00 – 2:30 م',a:'Salamanca',b:'El Fedayeeyen'}})[n];
+ const extraEntry=({18:{day:'الأربعاء 9 ديسمبر',office:1,time:'2:00 – 2:30 م',a:'Team El Mazarita',b:'Blaugrana Engineering'},19:{day:'الأربعاء 9 ديسمبر',office:1,time:'2:30 – 3:00 م',a:'El Dakhlawya',b:'Leo Pepsi'},20:{day:'الأربعاء 9 ديسمبر',office:2,time:'2:00 – 2:30 م',a:'Catalonia FC',b:'Kasem Basha'},21:{day:'الأربعاء 9 ديسمبر',office:2,time:'2:30 – 3:00 م',a:'Panchester United',b:'Short w Fanela w Balto'},22:{day:'الأربعاء 9 ديسمبر',office:3,time:'2:00 – 2:30 م',a:'Free Palestine',b:'No Coffee No Code'},23:{day:'الأربعاء 9 ديسمبر',office:3,time:'2:30 – 3:00 م',a:'El Shams',b:'Chappie Hacker Lappy'},24:{day:'الخميس 10 ديسمبر',office:1,time:'2:00 – 2:30 م',a:'White Knight',b:'Salamanca'},25:{day:'الخميس 10 ديسمبر',office:1,time:'2:30 – 3:00 م',a:'El Osta Abdo El Balft',b:'London Derby'},26:{day:'الخميس 10 ديسمبر',office:2,time:'2:00 – 2:30 م',a:'Code Blue',b:'El Fedayeeyen'},27:{day:'الخميس 10 ديسمبر',office:2,time:'2:30 – 3:00 م',a:'El Sekretah',b:'El Matador'},28:{day:'الخميس 10 ديسمبر',office:3,time:'2:00 – 2:30 م',a:'AI',b:'El Harifa'},29:{day:'مباراة جديدة',office:'—',time:'—',a:'No Coffee No Code',b:'El Osta Abdo El Balf'}})[n];
  const m=D.sched.find(x=>x.n==n)||{n:+n,r:scheduleEntry?.day||extraEntry?.day||'دور البطولة',g:['باسورد','التمثيل','اهبد صح','Offside','لبس صاحبك']};
  const T0=TODAY[n]||(scheduleEntry?{o:scheduleEntry.office,t:scheduleEntry.time,a:(n==='20'?'Coventry':scheduleEntry.a),b:scheduleEntry.b}:extraEntry?{o:extraEntry.office,t:extraEntry.time,a:(n===20?'Coventry':extraEntry.a),b:extraEntry.b}:null);
  const st=S['m'+n]||(S['m'+n]={a:T0?.a||'',b:T0?.b||'',p:m.g.map(()=>[0,0])});if(T0){if(n==='20')st.a='Coventry';else if(!st.a)st.a=T0.a;if(!st.b)st.b=T0.b}
