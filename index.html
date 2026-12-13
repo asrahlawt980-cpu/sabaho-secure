@@ -865,6 +865,7 @@ function match(n){
 function standing(){
  const norm=name=>{
   const v=String(name||'').trim().toLocaleLowerCase().replace(/\s+/g,' ');
+  if(/^cataloni?a fc$/.test(v))return '';
   if(/^(blaugrana|blue grana)\s*engineering$/.test(v))return 'blue grana engineering';
   if(/^el fed/.test(v))return 'el fedayeeyen';
   if(/^(painchester|panchester) united$/.test(v))return 'painchester united';
