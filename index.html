@@ -256,7 +256,8 @@ const RES={
 27:{w:'El Sekretah',l:'El Matador',approved_at:'2026-12-10T23:00:00+02:00'},
 28:{w:'El Osta Abdo El Balf',l:'',approved_at:'2026-12-10T23:00:00+02:00',note:'فوز مؤكد دون تحديد المنافس'},
 29:{w:'',l:'Catalonia FC',approved_at:'2026-12-13T23:00:00+02:00',note:'خسارة وخروج من التصفيات'},
-30:{w:'',l:'Team El Mazrita',approved_at:'2026-12-13T23:00:00+02:00',note:'خسارة وخروج من التصفيات'}};
+30:{w:'',l:'Team El Mazrita',approved_at:'2026-12-13T23:00:00+02:00',note:'خسارة وخروج من التصفيات'},
+31:{w:'Leo Pepsi',l:'',approved_at:'2026-12-13T23:00:00+02:00',note:'إضافة للتصنيف بناءً على توجيه المالك'}};
 /* قوائم التصنيف: الفايزين والخاسرين لوحدهم، من غير ربط بماتش. w اسم، s سكور اختياري */
 const WIN=[{n:'Blue Grana Engineering'},{n:'No Coffee No Code'},{n:'White Knight'},{n:'Salamanca'},{n:'Painchester United'},{n:'El Sekretah'},{n:'Kasem Basha'},{n:'AI'},{n:'Code Blue'},{n:'El Osta Abdo El Balf'},{n:'Catalonia FC'},{n:'London Derby'},{n:'El Matador'},{n:'Team El Mazrita'},{n:'El Harifa'},{n:'Free Palestine'}];
 const LOSE=[{n:'Bebo w Bashir'},{n:'El Sharqeya Enppi'},{n:'El Tag w El Madfa3'},{n:'El Habida'},{n:'The Playmakers'},{n:'Blue Grana'},{n:'Sayma'},{n:'Arza3'},{n:'Two Bros'},{n:'Hbout Manchester'},{n:'Ferqet 74'},{n:'Yaap Stam fel Tamam'},{n:'Lukaku'},{n:'Bournemouth FC'},{n:'3ala Allah In Shaa Allah'}];
@@ -866,6 +867,7 @@ function standing(){
  const norm=name=>{
   const v=String(name||'').trim().toLocaleLowerCase().replace(/\s+/g,' ');
   if(/^cataloni?a fc$/.test(v))return '';
+  if(v==='london derby')return '';
   if(/^(blaugrana|blue grana)\s*engineering$/.test(v))return 'blue grana engineering';
   if(/^el fed/.test(v))return 'el fedayeeyen';
   if(/^(painchester|panchester) united$/.test(v))return 'painchester united';
