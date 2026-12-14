@@ -262,11 +262,11 @@ const RES={
 28:{w:'El Osta Abdo El Balf',l:'',approved_at:'2026-12-10T23:00:00+02:00',note:'فوز مؤكد دون تحديد المنافس'},
 29:{w:'',l:'Catalonia FC',approved_at:'2026-12-13T23:00:00+02:00',note:'خسارة وخروج من التصفيات'},
 30:{w:'',l:'Team El Mazrita',approved_at:'2026-12-13T23:00:00+02:00',note:'خسارة وخروج من التصفيات'},
-31:{w:'Leo Pepsi',l:'',approved_at:'2026-12-13T23:00:00+02:00',note:'إضافة للتصنيف بناءً على توجيه المالك'}};
+31:{w:'Manchester United',l:'',approved_at:'2026-12-14T23:59:00+02:00',note:'فوز معتمد دون تحديد المنافس'}};
 /* قوائم التصنيف: الفايزين والخاسرين لوحدهم، من غير ربط بماتش. w اسم، s سكور اختياري */
-const WIN=[{n:'Blue Grana Engineering'},{n:'No Coffee No Code'},{n:'White Knight'},{n:'Salamanca'},{n:'Painchester United'},{n:'El Sekretah'},{n:'Kasem Basha'},{n:'AI'},{n:'Code Blue'},{n:'El Osta Abdo El Balf'},{n:'Catalonia FC'},{n:'London Derby'},{n:'El Matador'},{n:'Team El Mazrita'},{n:'El Harifa'},{n:'Free Palestine'},{n:'Panchester United'},{n:'El Fedayeeyen'},{n:'Blaugrana Engineering'}];
+const WIN=[{n:'Blue Grana Engineering'},{n:'No Coffee No Code'},{n:'White Knight'},{n:'Salamanca'},{n:'Painchester United'},{n:'El Sekretah'},{n:'Kasem Basha'},{n:'AI'},{n:'Code Blue'},{n:'El Osta Abdo El Balf'},{n:'Catalonia FC'},{n:'London Derby'},{n:'El Matador'},{n:'Team El Mazrita'},{n:'El Harifa'},{n:'Free Palestine'},{n:'Panchester United'},{n:'El Fedayeeyen'},{n:'Blaugrana Engineering'},{n:'Manchester United'}];
 const LOSE=[{n:'Bebo w Bashir'},{n:'El Sharqeya Enppi'},{n:'El Tag w El Madfa3'},{n:'El Habida'},{n:'The Playmakers'},{n:'Blue Grana'},{n:'Sayma'},{n:'Arza3'},{n:'Two Bros'},{n:'Hbout Manchester'},{n:'Ferqet 74'},{n:'Yaap Stam fel Tamam'},{n:'Lukaku'},{n:'Bournemouth FC'},{n:'3ala Allah In Shaa Allah'}];
-const resultFor=n=>String(n)==='31'?null:(S['m'+n]&&Object.prototype.hasOwnProperty.call(S['m'+n],'result')?S['m'+n].result:RES[n]||null);
+const resultFor=n=>String(n)==='31'?RES[31]:(S['m'+n]&&Object.prototype.hasOwnProperty.call(S['m'+n],'result')?S['m'+n].result:RES[n]||null);
 const resH=n=>{const r=resultFor(n);if(!r||r.note==='إضافة للتصنيف بناءً على توجيه المالك')return'';return`<div class="res"><span>🏆 <bdi>${esc(r.w)}</bdi></span>${(S['m'+n]?.result||r.approved_at)?'<small>نتيجة معتمدة</small>':''}</div>`};
 const TIMES={'باسورد':60,'التمثيل':60,'بنك':60,'مزاد التعادل':30};
 const tc=(t,n)=>{const r=resultFor(n);if(r?.note==='إضافة للتصنيف بناءً على توجيه المالك')return'';return r&&t===r.w?'tw':r&&r.l&&t===r.l?'tl':''};
